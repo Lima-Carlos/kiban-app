@@ -880,4 +880,10 @@ return [
         'renew_help' => 'El enlace anterior deja de funcionar. Úselo si el enlace llegó a la persona equivocada.',
         'renewed' => 'Nuevo enlace generado. El anterior ya no funciona.',
     ],
+    // Big buttons on the start page (Module::quickActions, 05/12/2026).
+    'quick' => [
+        'quote' => 'Nuevo presupuesto',
+        'agenda' => 'Agenda',
+        'customers' => 'Clientes',
+    ],
 ];

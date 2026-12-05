@@ -296,6 +296,9 @@ class TimeClockClosingTest extends TestCase
     {
         $rui = $this->employee(withLogin: true);
         $this->at('2026-12-01 13:00');
+        // The license was signed "now" in setUp; once the real calendar passed this date (05/12/2026) it looked
+        // issued in the future and the company answered 503. A license signed at the travelled moment.
+        $this->company->forceFill(['license_token' => $this->licenseToken($this->company, ['ponto' => []])])->save();
 
         $this->actingAs($rui->person->user);
         $this->get($this->company->url('/ponto/fechamento'))->assertForbidden();

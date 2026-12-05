@@ -148,6 +148,17 @@ abstract class Module
     }
 
     /**
+     * Big buttons at the top of the start page for what this person does most (05/12/2026, "simple mode" for the
+     * one-person company that does everything from the phone): label, Heroicon name and address.
+     *
+     * @return array<int, array{label: string, icon: string, url: string}>
+     */
+    public function quickActions(User $user): array
+    {
+        return [];
+    }
+
+    /**
      * Who may add and change people in the "People" screen for this module (besides owners and administrators).
      */
     public function managesPeople(User $user): bool

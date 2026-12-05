@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\CompanyProfile;
 use App\Support\CompanyBrand;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -12,6 +13,8 @@ use Tests\TestCase;
  */
 class CompanyBrandTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_a_normal_company_keeps_kiban_and_gets_its_own_color(): void
     {
         $company = $this->tenant('padaria');

@@ -81,6 +81,25 @@ class Home extends Page
     }
 
     /**
+     * Big buttons at the top for what the person does most, from every system they use (05/12/2026: the one-person
+     * company does everything from the phone: new quote, agenda, receive, add an expense...). Read-only systems
+     * give none.
+     *
+     * @return array<int, array{label: string, icon: string, url: string}>
+     */
+    public function getQuickActions(): array
+    {
+        $tenant = $this->tenant();
+        $user = auth()->user();
+
+        return collect(app(\App\Access\AccessManager::class)->modulesFor($user, $tenant))
+            ->reject(fn (Module $module): bool => $tenant->license()->isReadOnly($module->key()))
+            ->flatMap(fn (Module $module): array => $module->quickActions($user))
+            ->values()
+            ->all();
+    }
+
+    /**
      * "Company first steps": one list with the steps of every system, in the recommended order (Company and
      * People → Ponto → Frota → Campo and Agenda → Integrations), when the company has two or more systems and the
      * person sets the company up; null otherwise (each system keeps its own list).

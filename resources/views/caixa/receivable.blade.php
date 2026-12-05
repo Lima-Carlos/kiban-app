@@ -25,7 +25,7 @@
                 <x-filament::badge color="gray">{{ __('caixa.receivables.cancelled_on', ['date' => $receivable->cancelled_at->setTimezone(\App\Modules\Caixa\Models\CaixaSetting::timezone())->translatedFormat(__('app.date_format')), 'reason' => $receivable->cancel_reason]) }}</x-filament::badge>
             @endif
         </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px" data-caixa="totals">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:12px" data-caixa="totals">
             <div style="{{ $box }}"><div style="font-size:.75rem;opacity:.7">{{ __('caixa.fields.total') }}</div><strong>{{ Money::format($receivable->total_cents) }}</strong></div>
             <div style="{{ $box }}"><div style="font-size:.75rem;opacity:.7">{{ __('caixa.receivables.received') }}</div><strong style="color:#15803d">{{ Money::format($receivable->paidCents()) }}</strong></div>
             <div style="{{ $box }}"><div style="font-size:.75rem;opacity:.7">{{ __('caixa.receivables.open') }}</div><strong>{{ Money::format($receivable->openCents()) }}</strong></div>

@@ -16,7 +16,7 @@
     @endif
 
     <div style="height:8px;border-radius:999px;background:rgba(127,127,127,.18);overflow:hidden;margin-bottom:16px">
-        <div style="height:100%;width:{{ $item['percent'] }}%;background:{{ config('kiban.brand.blue') }}"></div>
+        <div style="height:100%;width:{{ $item['percent'] }}%;background:{{ app(\App\Support\CompanyBrand::class)->accent() }}"></div>
     </div>
 
     @include('filament.pages.home-step-items', ['steps' => $item['steps'], 'start' => 1])

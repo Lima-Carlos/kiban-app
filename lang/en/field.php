@@ -880,4 +880,10 @@ return [
         'renew_help' => 'The old link stops working. Use it if the link went to the wrong person.',
         'renewed' => 'New link created. The old one no longer works.',
     ],
+    // Big buttons on the start page (Module::quickActions, 05/12/2026).
+    'quick' => [
+        'quote' => 'New quote',
+        'agenda' => 'Agenda',
+        'customers' => 'Customers',
+    ],
 ];

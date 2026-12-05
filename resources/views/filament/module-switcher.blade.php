@@ -7,7 +7,7 @@
             <a href="{{ $system['url'] }}"
                title="{{ $system['name'] }}"
                @if ($system['current']) aria-current="page" @endif
-               style="position:relative;flex:1 1 0;min-width:64px;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:600;{{ $system['current'] ? 'background:'.config('kiban.brand.blue').';color:#fff' : 'background:rgba(127,127,127,.12);color:inherit' }}">
+               style="position:relative;flex:1 1 0;min-width:64px;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:600;{{ $system['current'] ? 'background:'.app(\App\Support\CompanyBrand::class)->accent().';color:'.app(\App\Support\CompanyBrand::class)->onAccent() : 'background:rgba(127,127,127,.12);color:inherit' }}">
                 <x-filament::icon :icon="$system['icon']" style="width:24px;height:24px" />
                 <span class="kb-system-name" style="max-width:100%;font-size:11px;line-height:1.2;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ $system['name'] }}</span>
                 @if ($system['attention'] > 0)

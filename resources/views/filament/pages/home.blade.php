@@ -2,6 +2,20 @@
     @php($modules = $this->getModules())
     @php($attention = $this->getAttention())
     @php($company = $this->getCompanySteps())
+    @php($quick = $this->getQuickActions())
+
+    {{-- Big buttons for what the person does most (05/12/2026): two per row on the phone, in the company color. --}}
+    @if ($quick !== [])
+        <div data-quick-actions style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">
+            @foreach ($quick as $action)
+                <a href="{{ $action['url'] }}"
+                   style="display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:92px;padding:14px;border-radius:14px;text-decoration:none;font-weight:700;font-size:15px;line-height:1.2;background:{{ app(\App\Support\CompanyBrand::class)->accent() }};color:{{ app(\App\Support\CompanyBrand::class)->onAccent() }};box-shadow:0 1px 2px rgba(0,0,0,.08)">
+                    <x-filament::icon :icon="$action['icon']" style="width:26px;height:26px" />
+                    <span>{{ $action['label'] }}</span>
+                </a>
+            @endforeach
+        </div>
+    @endif
 
     {{-- "There is news in the integrations of your systems. See" (owner, administrators, managers; until seen or closed). --}}
     @if ($this->showsIntegrationsNote())

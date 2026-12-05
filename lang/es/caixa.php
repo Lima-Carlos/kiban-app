@@ -215,4 +215,9 @@ return [
         'save' => 'Guardar',
         'saved' => 'Configuración guardada.',
     ],
+    // Big buttons on the start page (Module::quickActions, 05/12/2026).
+    'quick' => [
+        'receive' => 'Cobrar',
+        'expense' => 'Registrar gasto',
+    ],
 ];

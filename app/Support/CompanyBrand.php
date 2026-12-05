@@ -56,6 +56,20 @@ class CompanyBrand
         return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
+    /** The main color for our own bars and highlights (the company color or the Kiban blue). */
+    public function accent(): string
+    {
+        return $this->color() ?? (string) config('kiban.brand.blue');
+    }
+
+    /** Text that reads on top of the main color: dark on light colors (yellow), white on dark ones (blue). */
+    public function onAccent(): string
+    {
+        [$r, $g, $b] = sscanf($this->accent(), '#%02x%02x%02x');
+
+        return (0.299 * $r + 0.587 * $g + 0.114 * $b) / 255 > 0.6 ? '#111111' : '#ffffff';
+    }
+
     /** The company color (#rrggbb) when it chose one, otherwise null. */
     public function color(): ?string
     {

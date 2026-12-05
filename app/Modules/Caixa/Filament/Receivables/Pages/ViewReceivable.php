@@ -60,7 +60,9 @@ class ViewReceivable extends ViewRecord
             Action::make('cancel')
                 ->label(__('caixa.receivables.cancel'))
                 ->icon(Heroicon::OutlinedXCircle)
-                ->color('danger')
+                // Quiet on the phone: the first thing on the page must not be a big red button (05/12/2026).
+                ->color('gray')
+                ->outlined()
                 ->visible(fn (): bool => ! $this->getRecord()->isCancelled() && app(CaixaAccess::class)->writes())
                 ->modalDescription(__('caixa.receivables.cancel_help'))
                 ->schema([TextInput::make('reason')->label(__('caixa.fields.cancel_reason'))->required()->maxLength(255)])

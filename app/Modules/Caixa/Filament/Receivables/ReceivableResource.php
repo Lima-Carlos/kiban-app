@@ -143,7 +143,7 @@ class ReceivableResource extends ModuleResource
                             ->visible(fn (Get $get): bool => (int) $get('installments') > 1)
                             ->live()
                             ->columnSpan(2),
-                        Text::make(fn (Get $get): string => static::preview($get))
+                        Text::make(fn (Get $get): \Illuminate\Support\HtmlString => new \Illuminate\Support\HtmlString(static::preview($get)))
                             ->columnSpanFull(),
                     ]),
                 Section::make(__('caixa.receivables.more'))
@@ -192,16 +192,17 @@ class ReceivableResource extends ModuleResource
                 'installment_interval' => $get('installment_interval'),
             ]));
         } catch (CaixaException $exception) {
-            return (float) $get('total_cents') > 0 ? $exception->getMessage() : '';
+            return (float) $get('total_cents') > 0 ? e($exception->getMessage()) : '';
         }
 
         $count = collect($lines)->where('down', false)->count();
 
-        return collect($lines)->map(fn (array $line): string => __('payments.line', [
+        // One installment per line on the phone (05/12/2026: in one run-on line it was hard to read).
+        return collect($lines)->map(fn (array $line): string => e(__('payments.line', [
             'label' => $line['down'] ? __('payments.down') : ($count <= 1 ? __('payments.single') : __('payments.installment_short', ['number' => $line['number'], 'count' => $count])),
             'amount' => Money::format($line['amount_cents']),
             'date' => $line['due_on']->translatedFormat(__('app.date_format')),
-        ]))->implode(' | ');
+        ])))->implode('<br>');
     }
 
     /** Where the charge stands: paid, cancelled, or its next open installment (overdue, today, open). */

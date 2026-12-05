@@ -215,4 +215,9 @@ return [
         'save' => 'Save',
         'saved' => 'Settings saved.',
     ],
+    // Big buttons on the start page (Module::quickActions, 05/12/2026).
+    'quick' => [
+        'receive' => 'Receive',
+        'expense' => 'Add an expense',
+    ],
 ];

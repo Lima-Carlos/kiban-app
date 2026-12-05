@@ -109,6 +109,20 @@ class FieldModule extends Module
         return in_array(app(FieldAccess::class)->role($user), [FieldRole::Manager, FieldRole::Dispatcher, FieldRole::Viewer], true) ? [FieldNowWidget::class, FieldMonthWidget::class] : [];
     }
 
+    /** New quote, the agenda and the customers, for who runs the service (manager or service desk). */
+    public function quickActions(User $user): array
+    {
+        if (! in_array(app(FieldAccess::class)->role($user), [FieldRole::Manager, FieldRole::Dispatcher], true)) {
+            return [];
+        }
+
+        return [
+            ['label' => __('field.quick.quote'), 'icon' => 'heroicon-o-document-plus', 'url' => QuoteResource::getUrl('create')],
+            ['label' => __('field.quick.agenda'), 'icon' => 'heroicon-o-calendar-days', 'url' => OrderResource::getUrl('agenda')],
+            ['label' => __('field.quick.customers'), 'icon' => 'heroicon-o-user-group', 'url' => CustomerResource::getUrl('index')],
+        ];
+    }
+
     /**
      * The office: a technician who has not arrived, orders handed back, urgent orders without a technician and
      * technicians with an expired or missing required safety training (NR-10, NR-35...; only "expired" or "missing",

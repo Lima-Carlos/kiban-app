@@ -100,6 +100,19 @@ class CaixaModule extends Module
         return app(CaixaAccess::class)->sees($user) ? [CaixaWidget::class] : [];
     }
 
+    /** "To receive" (the Caixa) and "Add an expense", for who writes in the Caixa. */
+    public function quickActions(User $user): array
+    {
+        if (! app(CaixaAccess::class)->writes($user)) {
+            return [];
+        }
+
+        return [
+            ['label' => __('caixa.quick.receive'), 'icon' => 'heroicon-o-banknotes', 'url' => \App\Modules\Caixa\Filament\CaixaHomePage::getUrl()],
+            ['label' => __('caixa.quick.expense'), 'icon' => 'heroicon-o-minus-circle', 'url' => \App\Modules\Caixa\Filament\Expenses\ExpenseResource::getUrl('index', ['action' => 'create'])],
+        ];
+    }
+
     public function attention(User $user): array
     {
         return app(CaixaReports::class)->attention($user);
