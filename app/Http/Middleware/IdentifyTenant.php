@@ -49,6 +49,11 @@ class IdentifyTenant
 
         FilamentTimezone::set($tenant->license()->tenant('timezone') ?: config('kiban.timezone'));
 
+        // "With your brand": the panel colors were registered before the company was known; the company color now.
+        if (app(\App\Support\CompanyBrand::class)->color() !== null) {
+            \Filament\Support\Facades\FilamentColor::register(['primary' => app(\App\Support\CompanyBrand::class)->palette()]);
+        }
+
         $response = $next($request);
 
         if (! $request->hasCookie(self::LAST_COMPANY) || $request->cookie(self::LAST_COMPANY) !== $tenant->subdomain) {

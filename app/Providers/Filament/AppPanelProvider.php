@@ -123,6 +123,8 @@ class AppPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.pwa-head'))
+            // A company logo (usually dark on white) stays readable in the dark theme: a light rounded plate behind it.
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => app(CompanyBrand::class)->logo() === null ? '' : '<style>.dark .fi-logo{background:#fff;border-radius:.5rem;padding:.2rem .45rem}</style>')
             // The systems of the person as icons at the top of the menu (only with two or more).
             ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.module-switcher'))
             // "Free trial: N days left · See plans" (owner/administrators, while every system is in trial).
@@ -131,7 +133,8 @@ class AppPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::CONTENT_START, fn () => app(CompanyBrand::class)->whiteLabel() ? '' : view('filament.payment-banner'))
             // "Step 2 of 9 · Back · Next step" above a company first step opened from the start list.
             ->renderHook(PanelsRenderHook::CONTENT_START, fn () => view('filament.step-guide'))
-            ->renderHook(PanelsRenderHook::CONTENT_START, fn () => view('filament.install-hint'))
+            // White label: the team hands the app over (with the company icon), so no "install" tip with the Kiban icon.
+            ->renderHook(PanelsRenderHook::CONTENT_START, fn () => app(CompanyBrand::class)->whiteLabel() ? '' : view('filament.install-hint'))
             ->renderHook(PanelsRenderHook::CONTENT_START, fn () => view('filament.license-notice'))
             // "News: your systems now work together" (ConnectionCatalog), until each person dismisses it.
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.connections-modal'))
