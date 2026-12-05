@@ -4,7 +4,7 @@
     @if ($email)
         <p class="muted">{{ __('app.no_access.signed_as', ['email' => $email]) }}</p>
     @endif
-    <a class="button" href="{{ config('kiban.core.url') }}/conta">{{ __('app.no_access.account') }}</a>
+    <a class="button" href="{{ \App\Support\Vanity::coreUrl() }}/conta">{{ __('app.no_access.account') }}</a>
     @if ($tenant)
         <a class="button secondary" href="{{ $tenant->url('/auth/login') }}">{{ __('app.no_access.retry') }}</a>
     @endif

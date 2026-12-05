@@ -60,6 +60,7 @@ class Tenant extends Model
     /** The company's address on the single address of the app: app.kibancore.com.br/<company>/<path>. */
     public function url(string $path = '/'): string
     {
-        return rtrim(rtrim((string) config('app.url'), '/').'/'.$this->subdomain.'/'.ltrim($path, '/'), '/');
+        // On a neutral address (App\Support\Vanity) the links stay on it.
+        return rtrim(\App\Support\Vanity::appUrl().'/'.$this->subdomain.'/'.ltrim($path, '/'), '/');
     }
 }

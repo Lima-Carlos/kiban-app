@@ -34,3 +34,12 @@ Feito para o cliente eletricista (`kiban-core/docs/planejamento/cliente-eletrici
 - Teste: `tests/Feature/CompanyBrandTest.php`.
 
 **Tons da cor (05/12/2026):** a cor da empresa vira a cor dos botões **do jeito que foi escolhida**. O `CompanyBrand::anchored()` ajusta os tons claros e escuros em volta dela. Sem esse ajuste, um cinza-escuro saía cinza-claro, porque o gerador de tons do Filament põe toda cor num tom médio. As páginas públicas da empresa também deixam de mostrar o ícone da Kiban na aba: aparece o logo da empresa ou uma bolinha na cor dela.
+
+## Endereço neutro (05/12/2026)
+
+`App\Support\Vanity` deixa o sistema responder num **endereço neutro** da empresa, como `braz.31-220-73-231.sslip.io`, antes de ela ter domínio próprio. Nesse endereço:
+
+- os links ficam nele (`Tenant::url()`);
+- o login vai para o endereço neutro da central e volta para o mesmo endereço (`SingleSignOnController`).
+
+Configuração: `KIBAN_VANITY_HOSTS="host-do-app=https://host-da-central"`. O lado da central está em `kiban-core/docs/arquivos/marcas.md`. Teste: `tests/Feature/VanityHostTest.php`.

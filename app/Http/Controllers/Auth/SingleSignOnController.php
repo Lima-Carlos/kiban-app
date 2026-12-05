@@ -119,7 +119,8 @@ class SingleSignOnController extends Controller
             'ui_locales' => app()->getLocale(),
         ]);
 
-        return redirect()->away(config('kiban.core.url').'/oauth/authorize?'.$query);
+        // A neutral address signs in at the Core's neutral address (App\Support\Vanity).
+        return redirect()->away(\App\Support\Vanity::coreUrl().'/oauth/authorize?'.$query);
     }
 
     /**
@@ -178,6 +179,6 @@ class SingleSignOnController extends Controller
 
     protected function callbackUrl(): string
     {
-        return rtrim((string) config('app.url'), '/').'/auth/callback';
+        return \App\Support\Vanity::appUrl().'/auth/callback';
     }
 }

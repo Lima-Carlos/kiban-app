@@ -39,6 +39,9 @@ return [
         'report_errors' => (bool) env('KIBAN_REPORT_ERRORS', true),
     ],
 
+    // Other neutral addresses of the app and the Core (App\Support\Vanity, 05/12/2026): "app-host=https://core-host;...".
+    'vanity_hosts' => (string) env('KIBAN_VANITY_HOSTS', ''),
+
     'license' => [
         // Ask the Core for a new license this often (the Core may suggest another value).
         'refresh_seconds' => 300,
