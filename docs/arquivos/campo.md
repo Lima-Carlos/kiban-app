@@ -241,6 +241,37 @@ Na tela Pessoas, dar a função "Técnico" a mais gente do que o plano permite �
 - `app/Modules/Field/Services/FieldFormat.php`: agora também a quantidade ("35 m", "2,5 kg").
 - `tests/Feature/FieldQuotesTest.php`.
 
+## Orçamento pelo celular, pagamento e assinatura com o dedo (05/12/2026)
+Pedido para um eletricista que faz tudo pelo celular (orçamento, cobrança em parcelas, agenda).
+- **Escrever pelo celular ficou mais curto:**
+  - o cliente: buscar ou tocar no **"+"** para cadastrar um cliente novo só com o **nome e o celular** (o resto da ficha pode ser preenchido depois);
+  - o endereço só aparece quando o cliente tem mais de um (senão vai o principal);
+  - cada item é **digitado direto** (nome, quantidade e preço); o "Do catálogo" ficou opcional, no fim da linha;
+  - o **total** aparece em letra grande enquanto se digita (com o desconto, se houver);
+  - validade e observações ficam fechadas em **"Mais opções"**.
+- **Pagamento** (nova parte do orçamento): forma de pagamento (Pix, dinheiro, cartão, transferência, boleto), **entrada** em R$ ou em %, **parcelas** depois da entrada (1× a 24×), dia da primeira parcela (vazio = um mês depois da entrada, ou no dia da aprovação sem entrada) e o intervalo (todo mês, a cada 15 dias, toda semana). As parcelas aparecem enquanto se digita. Os valores são em centavos e sempre fecham o total: a última parcela leva o arredondamento (R$ 100,00 em 3× = 33,33 + 33,33 + 33,34). Entrada em % guarda a porcentagem: se o total mudar, a entrada acompanha.
+  - Aparece na ficha do orçamento, no **link do cliente** (as datas contam a partir do dia da aprovação) e no **relatório da OS** (página e PDF).
+- **Aprovar com assinatura com o dedo:** além do nome e do "Li e aprovo", o cliente assina num quadro na tela do celular. A imagem fica no disco privado da empresa, junto com IP, aparelho e hora (como antes). Ligado por padrão; dá para desligar em Configurações do Campo → "Pedir a assinatura com o dedo no orçamento". Orçamento vencido ou já respondido mostra a situação, sem pedir assinatura.
+- **Com o Caixa** (veja `caixa.md`): o orçamento aprovado vira **cobrança no Caixa sozinho**, com a entrada e as parcelas, ligada à OS que nasceu dele. O link do orçamento mostra o **Pix copia e cola** (com QR Code) da entrada ou da próxima parcela, e depois da aprovação mostra o que já foi pago. Sem o Caixa, o Campo funciona como antes (as parcelas aparecem, mas sem cobrança nem Pix).
+- **Link da OS para o cliente (relatório):**
+  - mostra a cobrança da OS (parcelas pagas e em aberto e o Pix da próxima), quando a empresa tem o Caixa; sem o Caixa, mostra as condições do orçamento de onde a OS veio;
+  - se ninguém assinou no local, o cliente **assina pelo link** (nome + dedo). Só uma vez; o histórico da OS guarda "assinou pelo link" com o IP.
+- **Página do cliente** (`/cliente/...`): com o Caixa, ganha o bloco **"Para pagar"** (parcelas em aberto de todas as cobranças, com o Pix da mais antiga).
+- **Decisão:** a assinatura passou a ser pedida na aprovação pelo link (mudança de comportamento; o teste antigo foi ajustado para mandar a assinatura).
+
+### Arquivos
+- `database/migrations/2026_12_05_110000_add_payment_terms_to_fd_quotes.php`: forma de pagamento, entrada (R$ ou %), parcelas, primeira data, intervalo e a assinatura no orçamento; `quote_signature` em `fd_settings`.
+- `app/Modules/Field/Models/Quote.php`: `paymentPlan()` e `paymentSummary()`.
+- `app/Modules/Field/Services/QuoteService.php`: guarda o pagamento e a assinatura da aprovação.
+- `app/Modules/Field/Services/FieldPhotoStore.php`: também a assinatura do orçamento.
+- `app/Modules/Field/Services/WorkOrderService.php`: `signOnLink()` (assinatura da OS pelo link).
+- `app/Modules/Field/Filament/FieldFields.php`: o campo de cliente com o "+" (cliente novo com nome e celular), usado também pelo Caixa.
+- `app/Modules/Field/Filament/Quotes/QuoteResource.php`: formulário novo para o celular e a parte "Pagamento".
+- `resources/views/field/partials/payment.blade.php` (parcelas e Pix nas páginas do cliente) e `signature-input.blade.php` (assinatura com o dedo sem login).
+- `app/Connections/Bridges/FieldCaixa.php`: a ponte com o Caixa.
+- `app/Support/Payments/` (`Installments`, `PaymentMethod`) e `app/Support/PixPayload.php`: peças compartilhadas.
+- `tests/Feature/CaixaFieldTest.php`.
+
 ## O4: O técnico no celular, também sem internet
 ### Minhas OS (Campo → Minhas OS, só para técnicos)
 - **Hoje**, em ordem de horário, **Pendentes** e **Próximos dias**.

@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Agenda\AgendaModule;
+use App\Modules\Caixa\CaixaModule;
 use App\Modules\Demo\DemoModule;
 use App\Modules\Expenses\ExpensesModule;
 use App\Modules\Field\FieldModule;
@@ -59,6 +60,7 @@ return [
         StockModule::class,
         ExpensesModule::class,
         PedidosModule::class,
+        CaixaModule::class,
     ],
 
     /*

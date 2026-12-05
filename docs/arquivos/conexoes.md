@@ -74,3 +74,7 @@ O cartão da integração mostra a imagem de capa com o selo do par de sistemas 
 - **Campo + PMOC** (`pmoc_field`): as visitas dos planos viram OS sozinhas, com as tarefas do período.
 - **Rotina + Ponto** (`rotina_clock`): a jornada do Ponto ao lado das horas por projeto no resumo do mês.
 
+## Campo + Caixa (05/12/2026)
+- **Campo + Caixa** (`caixa_field`): o orçamento aprovado pelo cliente vira cobrança no Caixa com a entrada e as parcelas; os links do cliente mostram as parcelas e o Pix. Ponte: `app/Connections/Bridges/FieldCaixa.php` (o Caixa escuta o orçamento no `CaixaModule::boot()`).
+- Módulo pronto mas ainda não vendido (`Module::forSale()` = falso) não aparece em "Com o X, você também teria...".
+

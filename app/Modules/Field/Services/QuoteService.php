@@ -16,6 +16,8 @@ use App\Modules\Field\Models\WorkOrder;
 use App\Notices\Notice;
 use App\Notices\Notifier;
 use App\People\PeopleService;
+use App\Support\Payments\Installments;
+use App\Support\Payments\PaymentMethod;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -119,7 +121,7 @@ class QuoteService
      *
      * @param  array{ip?: ?string, device?: ?string}  $origin
      */
-    public function approve(Quote $quote, string $name, array $origin = []): Quote
+    public function approve(Quote $quote, string $name, array $origin = [], ?string $signature = null): Quote
     {
         $this->ensureCanAnswer($quote);
 
@@ -127,8 +129,15 @@ class QuoteService
             throw new FieldException(__('field.errors.quote_name_required'));
         }
 
-        DB::transaction(function () use ($quote, $name, $origin): void {
-            $quote->forceFill($this->answer(QuoteStatus::Approved, $name, $origin))->save();
+        // The signature drawn with the finger on the link (PNG), kept in the company's private folder.
+        $path = null;
+
+        if ($signature !== null) {
+            $path = app(FieldPhotoStore::class)->quoteSignature($signature, (int) $quote->getKey()) ?? throw new FieldException(__('field.errors.signature_invalid'));
+        }
+
+        DB::transaction(function () use ($quote, $name, $origin, $path): void {
+            $quote->forceFill($this->answer(QuoteStatus::Approved, $name, $origin) + ['signature_path' => $path])->save();
             $this->convert($quote, null);
         });
 
@@ -236,9 +245,51 @@ class QuoteService
         $quote->load('items');
         $subtotal = $quote->subtotalCents();
         $discount = min($subtotal, max(0, (int) ($data['discount_cents'] ?? $quote->discount_cents)));
-        $quote->forceFill(['discount_cents' => $discount, 'total_cents' => $subtotal - $discount])->save();
+        $quote->forceFill(['discount_cents' => $discount, 'total_cents' => $subtotal - $discount]);
+        $this->fillPayment($quote, $data);
+        $quote->save();
 
         return $quote;
+    }
+
+    /**
+     * How the customer pays: the method, the down payment (a percent keeps the same percent when the total changes;
+     * never above the total), the installments after it (1 to 48), the first due day and the interval.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    protected function fillPayment(Quote $quote, array $data): void
+    {
+        if (array_key_exists('payment_method', $data)) {
+            $method = $data['payment_method'];
+            $quote->payment_method = $method instanceof PaymentMethod ? $method : PaymentMethod::tryFrom((string) $method);
+        }
+
+        if (array_key_exists('down_payment_percent', $data)) {
+            $quote->down_payment_percent = filled($data['down_payment_percent']) && (float) $data['down_payment_percent'] > 0 ? min(100, (float) $data['down_payment_percent']) : null;
+        }
+
+        if (array_key_exists('down_payment_cents', $data) && $quote->down_payment_percent === null) {
+            $quote->down_payment_cents = max(0, (int) $data['down_payment_cents']);
+        }
+
+        if ($quote->down_payment_percent !== null) {
+            $quote->down_payment_cents = Installments::percentOf($quote->total_cents, (float) $quote->down_payment_percent);
+        }
+
+        $quote->down_payment_cents = min((int) $quote->down_payment_cents, (int) $quote->total_cents);
+
+        if (array_key_exists('installments', $data)) {
+            $quote->installments = max(1, min(Installments::MAX, (int) ($data['installments'] ?: 1)));
+        }
+
+        if (array_key_exists('first_due_on', $data)) {
+            $quote->first_due_on = filled($data['first_due_on']) ? $data['first_due_on'] : null;
+        }
+
+        if (array_key_exists('installment_interval', $data)) {
+            $quote->installment_interval = in_array($data['installment_interval'], Installments::INTERVALS, true) ? $data['installment_interval'] : 'monthly';
+        }
     }
 
     protected function ensureCanAnswer(Quote $quote): void

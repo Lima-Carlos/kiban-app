@@ -4,7 +4,12 @@ namespace App\Modules\Field\Models;
 
 use App\Models\User;
 use App\Modules\Field\Enums\QuoteStatus;
+use App\Modules\Field\Filament\Orders\OrderResource;
+use App\Modules\Field\Services\FieldFormat;
+use App\Support\Payments\Installments;
+use App\Support\Payments\PaymentMethod;
 use App\Tenancy\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -36,7 +41,63 @@ class Quote extends Model
             'sent_at' => 'immutable_datetime',
             'viewed_at' => 'immutable_datetime',
             'answered_at' => 'immutable_datetime',
+            'payment_method' => PaymentMethod::class,
+            'down_payment_percent' => 'decimal:2',
+            'down_payment_cents' => 'integer',
+            'installments' => 'integer',
+            'first_due_on' => 'immutable_date',
         ];
+    }
+
+    /** The quote says how the customer pays (method, down payment, installments or first due day). */
+    public function hasPaymentTerms(): bool
+    {
+        return $this->payment_method !== null || $this->down_payment_cents > 0 || $this->installments > 1 || $this->first_due_on !== null;
+    }
+
+    /**
+     * The down payment and installments (cents, they add up to the total). They start on the day of the approval
+     * (or today, before the customer answers), in the company's time zone. Empty without payment terms.
+     *
+     * @return array<int, array{number: int, due_on: CarbonImmutable, amount_cents: int, down: bool, label: string}>
+     */
+    public function paymentPlan(): array
+    {
+        if (! $this->hasPaymentTerms() || $this->total_cents <= 0) {
+            return [];
+        }
+
+        $timezone = OrderResource::timezone();
+        $start = ($this->answered_at ?? CarbonImmutable::now())->setTimezone($timezone)->startOfDay();
+        $first = $this->first_due_on !== null ? CarbonImmutable::parse($this->first_due_on->toDateString(), $timezone) : null;
+        $lines = Installments::split($this->total_cents, $this->down_payment_cents, $this->installments, $start, $first !== null && $first->gte($start) ? $first : null, $this->installment_interval ?: 'monthly');
+        $count = collect($lines)->where('down', false)->count();
+
+        return array_map(fn (array $line): array => $line + [
+            'label' => $line['down'] ? __('payments.down') : ($count <= 1 ? __('payments.single') : __('payments.installment', ['number' => $line['number'], 'count' => $count])),
+        ], $lines);
+    }
+
+    /** "Entrada de R$ 300,00 + 3× de R$ 233,33 · Pix" (for the quote page and messages). */
+    public function paymentSummary(): ?string
+    {
+        if (! $this->hasPaymentTerms()) {
+            return null;
+        }
+
+        $plan = collect($this->paymentPlan());
+        $count = $plan->where('down', false)->count();
+        $parts = [];
+
+        if ($this->down_payment_cents > 0) {
+            $parts[] = __('field.quotes.payment.down_summary', ['amount' => FieldFormat::money($this->down_payment_cents)]);
+        }
+
+        if ($count > 0) {
+            $parts[] = $count === 1 ? __('payments.single') : __('field.quotes.payment.installments_summary', ['count' => $count, 'amount' => FieldFormat::money((int) $plan->where('down', false)->first()['amount_cents'])]);
+        }
+
+        return implode(' + ', $parts).($this->payment_method ? ' · '.$this->payment_method->getLabel() : '');
     }
 
     /**

@@ -32,6 +32,8 @@
     @if ($quote->notes)
         <p style="text-align:left;white-space:pre-line;color:#39383A">{{ $quote->notes }}</p>
     @endif
+    @include('field.partials.payment', ['payment' => $payment, 'color' => $color, 'method' => $quote->payment_method?->getLabel() ? __('field.quotes.payment.method_line', ['method' => $quote->payment_method->getLabel()]) : null])
+
     <p class="muted">{{ __('field.quote_page.valid_until', ['date' => $quote->valid_until->translatedFormat(__('app.date_format'))]) }}</p>
 
     @isset($error)
@@ -49,6 +51,9 @@
                 <span>{{ __('field.quote_page.agree_text', ['total' => FieldFormat::money($quote->total_cents), 'company' => $company]) }}</span>
             </label>
             @error('agree')<p style="color:#b91c1c;text-align:left">{{ $message }}</p>@enderror
+            @if ($askSignature)
+                @include('field.partials.signature-input')
+            @endif
             <button type="submit" name="answer" value="approve">{{ __('field.quote_page.approve') }}</button>
 
             <details style="margin-top:14px">

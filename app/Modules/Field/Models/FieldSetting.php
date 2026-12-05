@@ -19,12 +19,13 @@ class FieldSetting extends Model
 
     protected $table = 'fd_settings';
 
-    protected $fillable = ['business', 'currency', 'signature_required', 'ask_km', 'configured_at', 'travel_speed_kmh', 'route_factor', 'leave_alert_minutes', 'return_days', 'base_latitude', 'base_longitude', 'quote_valid_days'];
+    protected $fillable = ['business', 'currency', 'signature_required', 'ask_km', 'configured_at', 'travel_speed_kmh', 'route_factor', 'leave_alert_minutes', 'return_days', 'base_latitude', 'base_longitude', 'quote_valid_days', 'quote_signature'];
 
     protected function casts(): array
     {
         return [
             'signature_required' => 'boolean',
+            'quote_signature' => 'boolean',
             'ask_km' => 'boolean',
             'configured_at' => 'datetime',
             'travel_speed_kmh' => 'integer',

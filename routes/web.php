@@ -64,6 +64,7 @@ Route::middleware(['tenant', 'locale'])->group(function (): void {
     // Campo: the report of a done work order for the customer (signed link, no login) and its PDF.
     Route::get('/os/{order}/relatorio', [OrderReportController::class, 'show'])->middleware('signed')->whereNumber('order')->name('field.report');
     Route::post('/os/{order}/relatorio/nota', [OrderReportController::class, 'rate'])->middleware(['signed', 'throttle:10,1'])->whereNumber('order')->name('field.report.rate');
+    Route::post('/os/{order}/relatorio/assinar', [OrderReportController::class, 'sign'])->middleware(['signed', 'throttle:10,1'])->whereNumber('order')->name('field.report.sign');
     Route::get('/os/{order}/relatorio/pdf', [OrderReportController::class, 'pdf'])->middleware('signed')->whereNumber('order')->name('field.report.pdf');
 
     // Campo: the customer's page of a quote (no login; a long random link). Few answers per minute.

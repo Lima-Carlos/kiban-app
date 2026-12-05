@@ -2,6 +2,7 @@
 
 namespace App\Modules\Field\Filament\Quotes;
 
+use App\Connections\Bridges\FieldCaixa;
 use App\Filament\Support\ModuleResource;
 use App\Modules\Field\Enums\QuoteStatus;
 use App\Modules\Field\FieldModule;
@@ -9,12 +10,16 @@ use App\Modules\Field\Filament\Customers\CustomerResource;
 use App\Modules\Field\Filament\FieldFields;
 use App\Modules\Field\Filament\Orders\OrderResource;
 use App\Modules\Field\Models\Customer;
+use App\Modules\Field\Models\FieldSetting;
 use App\Modules\Field\Models\Material;
 use App\Modules\Field\Models\Quote;
 use App\Modules\Field\Models\QuoteItem;
 use App\Modules\Field\Models\ServiceType;
 use App\Modules\Field\Models\Site;
 use App\Modules\Field\Services\FieldFormat;
+use App\Support\Money;
+use App\Support\Payments\Installments;
+use App\Support\Payments\PaymentMethod;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\EditAction;
@@ -25,6 +30,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
@@ -33,6 +39,8 @@ use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Enums\TextSize;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -80,31 +88,27 @@ class QuoteResource extends ModuleResource
 
     public static function form(Schema $schema): Schema
     {
+        // Made for the phone: the customer (or a new one with name and phone), the items typed directly (name, quantity,
+        // price; the catalog is optional), the total always in sight and how the customer pays. What is rarely changed
+        // (validity, notes) stays closed under "More options".
         return $schema
             ->columns(1)
             ->components([
                 Section::make(__('field.quotes.sections.customer'))
                     ->columns(['default' => 1, 'sm' => 3])
                     ->components([
-                        Select::make('customer_id')
-                            ->label(__('field.fields.customer'))
-                            ->searchable()
-                            ->getSearchResultsUsing(fn (string $search): array => OrderResource::searchCustomers($search))
-                            ->getOptionLabelUsing(fn ($value): ?string => Customer::query()->find($value)?->displayName())
+                        FieldFields::customer()
                             ->helperText(__('field.helpers.order_customer'))
                             ->live()
                             ->afterStateUpdated(fn (Set $set, $state) => $set('site_id', Customer::query()->find($state)?->mainSite?->getKey()))
                             ->required()
                             ->disabledOn('edit')
-                            ->columnSpan(['sm' => 2]),
-                        DatePicker::make('valid_until')
-                            ->label(__('field.fields.valid_until'))
-                            ->minDate(fn (): string => CarbonImmutable::now(OrderResource::timezone())->toDateString()),
+                            ->columnSpanFull(),
+                        // Only when the customer has more than one address (the main one is used otherwise).
                         Select::make('site_id')
                             ->label(__('field.fields.site'))
-                            ->options(fn (Get $get): array => Site::query()->where('customer_id', $get('customer_id'))->orderByDesc('is_main')->get()
-                                ->mapWithKeys(fn (Site $site): array => [$site->getKey() => collect([$site->label, $site->address()])->filter()->implode(' · ') ?: __('field.sites.default_label')])->all())
-                            ->visible(fn (Get $get): bool => filled($get('customer_id')))
+                            ->options(fn (Get $get): array => static::siteOptions($get('customer_id')))
+                            ->visible(fn (Get $get): bool => count(static::siteOptions($get('customer_id'))) > 1)
                             ->columnSpanFull(),
                     ]),
                 Section::make(__('field.quotes.sections.items'))
@@ -120,20 +124,12 @@ class QuoteResource extends ModuleResource
                                 Hidden::make('service_type_id'),
                                 Hidden::make('material_id'),
                                 Grid::make(['default' => 2, 'sm' => 12])->components([
-                                    Select::make('catalog')
-                                        ->label(__('field.fields.from_catalog'))
-                                        ->placeholder(__('field.helpers.from_catalog'))
-                                        ->options(fn (): array => static::catalogOptions())
-                                        ->searchable()
-                                        ->dehydrated(false)
-                                        ->live()
-                                        ->afterStateUpdated(fn (Set $set, ?string $state) => static::fillFromCatalog($set, $state))
-                                        ->columnSpan(['default' => 2, 'sm' => 12]),
                                     TextInput::make('description')
-                                        ->label(__('field.fields.description'))
+                                        ->label(__('field.fields.item_name'))
+                                        ->placeholder(__('field.helpers.item_name'))
                                         ->required()
                                         ->maxLength(255)
-                                        ->columnSpan(['default' => 2, 'sm' => 6]),
+                                        ->columnSpan(['default' => 2, 'sm' => 5]),
                                     TextInput::make('quantity')
                                         ->label(__('field.fields.quantity'))
                                         ->numeric()
@@ -142,26 +138,49 @@ class QuoteResource extends ModuleResource
                                         ->required()
                                         ->live(onBlur: true)
                                         ->columnSpan(['default' => 1, 'sm' => 2]),
-                                    Select::make('unit')
-                                        ->label(__('field.fields.unit'))
-                                        ->options(collect(Material::UNITS)->mapWithKeys(fn (string $unit): array => [$unit => __('field.units.'.$unit)])->all())
-                                        ->default('un')
-                                        ->required()
-                                        ->columnSpan(['default' => 1, 'sm' => 2]),
                                     FieldFields::price('unit_price_cents')
                                         ->label(__('field.fields.unit_price'))
                                         ->required()
                                         ->live(onBlur: true)
-                                        ->columnSpan(['default' => 2, 'sm' => 2]),
+                                        ->columnSpan(['default' => 1, 'sm' => 3]),
+                                    Select::make('unit')
+                                        ->label(__('field.fields.unit'))
+                                        ->options(collect(Material::UNITS)->mapWithKeys(fn (string $unit): array => [$unit => __('field.units.'.$unit)])->all())
+                                        ->default('un')
+                                        ->selectablePlaceholder(false)
+                                        ->required()
+                                        ->columnSpan(['default' => 1, 'sm' => 2]),
+                                    // Optional: picking a registered service or material fills the line.
+                                    Select::make('catalog')
+                                        ->label(__('field.fields.from_catalog'))
+                                        ->placeholder(__('field.helpers.from_catalog'))
+                                        ->options(fn (): array => static::catalogOptions())
+                                        ->searchable()
+                                        ->dehydrated(false)
+                                        ->live()
+                                        ->afterStateUpdated(fn (Set $set, ?string $state) => static::fillFromCatalog($set, $state))
+                                        ->columnSpan(['default' => 1, 'sm' => 12]),
                                 ]),
                             ]),
-                        Text::make(fn (Get $get): string => __('field.quotes.subtotal_live', ['total' => FieldFormat::money(static::subtotal((array) $get('items')))])),
+                        FieldFields::price('discount_cents')
+                            ->label(__('field.fields.discount'))
+                            ->live(onBlur: true),
+                        Text::make(fn (Get $get): string => static::totalsLine((array) $get('items'), $get('discount_cents')))
+                            ->weight(FontWeight::Bold)
+                            ->size(TextSize::Large),
                     ]),
-                Section::make(__('field.quotes.sections.terms'))
+                Section::make(__('field.quotes.payment.title'))
+                    ->description(__('field.quotes.payment.help'))
+                    ->columns(['default' => 2, 'sm' => 4])
+                    ->components(static::paymentFields()),
+                Section::make(__('field.quotes.sections.more'))
+                    ->collapsible()
+                    ->collapsed()
                     ->columns(['default' => 1, 'sm' => 2])
                     ->components([
-                        FieldFields::price('discount_cents')
-                            ->label(__('field.fields.discount')),
+                        DatePicker::make('valid_until')
+                            ->label(__('field.fields.valid_until'))
+                            ->minDate(fn (): string => CarbonImmutable::now(OrderResource::timezone())->toDateString()),
                         Textarea::make('notes')
                             ->label(__('field.fields.quote_notes'))
                             ->placeholder(__('field.helpers.quote_notes'))
@@ -174,6 +193,148 @@ class QuoteResource extends ModuleResource
                             ->columnSpanFull(),
                     ]),
             ]);
+    }
+
+    /**
+     * How the customer pays: method, down payment (money or percent), installments after it, first due day and the
+     * interval, with the installments shown as they are typed.
+     *
+     * @return array<int, mixed>
+     */
+    public static function paymentFields(): array
+    {
+        return [
+            Select::make('payment_method')
+                ->label(__('field.quotes.payment.method'))
+                ->options(PaymentMethod::options())
+                ->placeholder(__('field.quotes.payment.method_any'))
+                ->columnSpan(['default' => 2, 'sm' => 2]),
+            Select::make('installments')
+                ->label(__('field.quotes.payment.installments'))
+                ->options(collect(range(1, 24))->mapWithKeys(fn (int $count): array => [$count => $count === 1 ? __('field.quotes.payment.one') : __('payments.times', ['count' => $count])])->all())
+                ->default(1)
+                ->selectablePlaceholder(false)
+                ->live()
+                ->columnSpan(['default' => 2, 'sm' => 2]),
+            TextInput::make('down_payment')
+                ->label(__('field.quotes.payment.down'))
+                ->numeric()
+                ->minValue(0)
+                ->step(0.01)
+                ->live(onBlur: true),
+            Select::make('down_payment_kind')
+                ->label(__('field.quotes.payment.down_kind'))
+                ->options(fn (): array => ['money' => Money::symbol(FieldSetting::current()->currency), 'percent' => '%'])
+                ->default('money')
+                ->selectablePlaceholder(false)
+                ->live(),
+            DatePicker::make('first_due_on')
+                ->label(__('field.quotes.payment.first_due'))
+                ->helperText(__('field.quotes.payment.first_due_help'))
+                ->live(),
+            Select::make('installment_interval')
+                ->label(__('field.quotes.payment.interval'))
+                ->options(collect(Installments::INTERVALS)->mapWithKeys(fn (string $interval): array => [$interval => __('payments.intervals.'.$interval)])->all())
+                ->default('monthly')
+                ->selectablePlaceholder(false)
+                ->visible(fn (Get $get): bool => (int) $get('installments') > 1)
+                ->live(),
+            Text::make(fn (Get $get): string => static::planPreview($get))
+                ->columnSpanFull(),
+        ];
+    }
+
+    /**
+     * The form's payment fields as QuoteService takes them (down payment in cents or as a percent).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function paymentData(array $data): array
+    {
+        $down = (float) ($data['down_payment'] ?? 0);
+        $percent = ($data['down_payment_kind'] ?? 'money') === 'percent';
+
+        unset($data['down_payment'], $data['down_payment_kind']);
+
+        return $data + [
+            'down_payment_percent' => $percent && $down > 0 ? $down : null,
+            'down_payment_cents' => $percent ? 0 : (int) round($down * 100),
+        ];
+    }
+
+    /**
+     * The quote's payment as the form shows it (to change it).
+     *
+     * @return array<string, mixed>
+     */
+    public static function paymentFormData(Quote $quote): array
+    {
+        $percent = $quote->down_payment_percent !== null;
+
+        return [
+            'payment_method' => $quote->payment_method?->value,
+            'installments' => $quote->installments,
+            'down_payment' => $percent ? (float) $quote->down_payment_percent : ($quote->down_payment_cents > 0 ? number_format($quote->down_payment_cents / 100, 2, '.', '') : null),
+            'down_payment_kind' => $percent ? 'percent' : 'money',
+            'first_due_on' => $quote->first_due_on?->toDateString(),
+            'installment_interval' => $quote->installment_interval,
+        ];
+    }
+
+    /**
+     * "Total: R$ 1.250,00" (subtotal and discount when there is one), as typed.
+     *
+     * @param  array<int|string, mixed>  $items
+     */
+    public static function totalsLine(array $items, mixed $discount): string
+    {
+        $subtotal = static::subtotal($items);
+        $discount = min($subtotal, (int) round((float) $discount * 100));
+
+        return $discount > 0
+            ? __('field.quotes.totals_live', ['subtotal' => FieldFormat::money($subtotal), 'discount' => FieldFormat::money($discount), 'total' => FieldFormat::money($subtotal - $discount)])
+            : __('field.quotes.total_live', ['total' => FieldFormat::money($subtotal)]);
+    }
+
+    /** The installments as typed, one per line: "Entrada · R$ 300,00 · vence em 05/12/2026". */
+    public static function planPreview(Get $get): string
+    {
+        $subtotal = static::subtotal((array) $get('items'));
+        $total = $subtotal - min($subtotal, (int) round((float) $get('discount_cents') * 100));
+
+        if ($total <= 0) {
+            return '';
+        }
+
+        $data = static::paymentData(['down_payment' => $get('down_payment'), 'down_payment_kind' => $get('down_payment_kind')]);
+        $down = $data['down_payment_percent'] !== null ? Installments::percentOf($total, (float) $data['down_payment_percent']) : min($total, $data['down_payment_cents']);
+        $timezone = OrderResource::timezone();
+        $today = CarbonImmutable::now($timezone)->startOfDay();
+        $first = filled($get('first_due_on')) ? CarbonImmutable::parse((string) $get('first_due_on'), $timezone) : null;
+        $lines = Installments::split($total, $down, (int) ($get('installments') ?: 1), $today, $first?->gte($today) ? $first : null, (string) ($get('installment_interval') ?: 'monthly'));
+        $count = collect($lines)->where('down', false)->count();
+
+        return collect($lines)->map(fn (array $line): string => __('payments.line', [
+            'label' => $line['down'] ? __('payments.down') : ($count <= 1 ? __('payments.single') : __('payments.installment_short', ['number' => $line['number'], 'count' => $count])),
+            'amount' => FieldFormat::money($line['amount_cents']),
+            'date' => $line['due_on']->translatedFormat(__('app.date_format')),
+        ]))->implode(' | ');
+    }
+
+    /**
+     * The customer's addresses, the main one first.
+     *
+     * @return array<int, string>
+     */
+    public static function siteOptions(mixed $customerId): array
+    {
+        if (blank($customerId)) {
+            return [];
+        }
+
+        return Site::query()->where('customer_id', $customerId)->orderByDesc('is_main')->get()
+            ->mapWithKeys(fn (Site $site): array => [$site->getKey() => collect([$site->label, $site->address()])->filter()->implode(' · ') ?: __('field.sites.default_label')])->all();
     }
 
     /**
@@ -327,6 +488,35 @@ class QuoteResource extends ModuleResource
                             ->url(fn (Quote $record): ?string => $record->order_id ? OrderResource::getUrl('view', ['record' => $record->order_id]) : null)
                             ->color('primary')
                             ->visible(fn (Quote $record): bool => $record->order_id !== null),
+                        ImageEntry::make('signature_path')
+                            ->label(__('field.quote_page.signature'))
+                            ->disk('local')
+                            ->visibility('private')
+                            ->imageHeight(80)
+                            ->visible(fn (Quote $record): bool => $record->signature_path !== null),
+                    ]),
+                Section::make(__('field.quotes.payment.title'))
+                    ->columnSpan(['lg' => 2])
+                    ->visible(fn (Quote $record): bool => $record->hasPaymentTerms())
+                    ->components([
+                        TextEntry::make('payment_summary')
+                            ->hiddenLabel()
+                            ->weight(FontWeight::Bold)
+                            ->state(fn (Quote $record): ?string => $record->paymentSummary()),
+                        TextEntry::make('payment_plan')
+                            ->hiddenLabel()
+                            ->listWithLineBreaks()
+                            ->state(fn (Quote $record): array => array_map(fn (array $line): string => __('payments.line', [
+                                'label' => $line['label'],
+                                'amount' => FieldFormat::money($line['amount_cents']),
+                                'date' => $line['due_on']->translatedFormat(__('app.date_format')),
+                            ]), $record->paymentPlan())),
+                        TextEntry::make('charge')
+                            ->label(__('field.quotes.payment.charge'))
+                            ->state(fn (Quote $record): ?string => app(FieldCaixa::class)->receivableFor($record)['label'] ?? null)
+                            ->url(fn (Quote $record): ?string => app(FieldCaixa::class)->receivableFor($record)['url'] ?? null)
+                            ->color('primary')
+                            ->visible(fn (Quote $record): bool => app(FieldCaixa::class)->receivableFor($record) !== null),
                     ]),
             ]);
     }

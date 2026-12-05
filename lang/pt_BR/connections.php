@@ -29,6 +29,10 @@ return [
         'plans' => 'Conhecer o :system e os planos',
     ],
     'items' => [
+        'caixa_field' => [
+            'title' => 'O orçamento aprovado vira cobrança no Caixa',
+            'body' => 'Quando o cliente aprova o orçamento pelo link, a cobrança aparece sozinha no Caixa com a entrada e as parcelas. O link do orçamento e o da OS mostram as parcelas e o Pix para o cliente pagar.',
+        ],
         'stock_field' => [
             'title' => 'O material da OS sai do carro do técnico',
             'body' => 'O que o técnico lança na ordem de serviço sai sozinho do estoque do carro dele. Se o material for tirado da OS, volta. O almoxarifado vê o que cada técnico tem e o que está acabando.',

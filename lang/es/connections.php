@@ -29,6 +29,10 @@ return [
         'plans' => 'Conocer :system y los planes',
     ],
     'items' => [
+        'caixa_field' => [
+            'title' => 'El presupuesto aprobado se convierte en cobro en la Caja',
+            'body' => 'Cuando el cliente aprueba el presupuesto por el enlace, el cobro aparece solo en la Caja con el anticipo y las cuotas. Los enlaces del presupuesto y de la OS muestran las cuotas y el Pix para que el cliente pague.',
+        ],
         'stock_field' => [
             'title' => 'El material de la orden sale del vehículo del técnico',
             'body' => 'Lo que el técnico registra en la orden de servicio sale solo de su inventario. Si el material se quita de la orden, vuelve. El almacén ve lo que tiene cada técnico y lo que se está acabando.',

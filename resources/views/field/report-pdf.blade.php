@@ -71,6 +71,18 @@
             <img src="{{ $signature }}" style="max-height:70px;border-bottom:1px solid #999">
             <div>{{ $order->signed_by }} · {{ $order->signed_at?->setTimezone(\App\Modules\Field\Filament\Orders\OrderResource::timezone())->translatedFormat(__('app.datetime_format')) }}</div>
         @endif
+        @if (! empty($payment))
+            <h2>{{ __('field.quotes.payment.title') }}</h2>
+            <ul>
+                @foreach ($payment['rows'] as $row)
+                    <li>{{ $row['label'] }} · {{ $row['amount'] }} · {{ __('field.quotes.payment.due', ['date' => $row['due']]) }}@if ($row['status']) · {{ $row['status'] }}@endif</li>
+                @endforeach
+            </ul>
+            @if (! empty($payment['pix']))
+                <div class="label">{{ $payment['pix']['title'] }}</div>
+                <div style="font-family:monospace;font-size:8px;word-break:break-all">{{ $payment['pix']['payload'] }}</div>
+            @endif
+        @endif
 
         <div class="footer">
             <strong>{{ $company }}</strong>@if ($profile->document) · {{ $profile->document }}@endif @if ($profile->phone) · {{ $profile->phone }}@endif @if ($profile->email) · {{ $profile->email }}@endif
