@@ -173,16 +173,16 @@ class FieldQuotesTest extends TestCase
         $this->assertSame(QuoteStatus::Sent, $quote->fresh()->status);
     }
 
-    public function test_approved_without_a_service_the_desk_opens_the_order(): void
+    public function test_approved_without_a_service_still_becomes_an_order(): void
     {
+        // Since 05/12/2026 a quote with materials only also becomes an order when approved, with the company's
+        // first type of service (the desk changes the type on the order if needed).
         $quote = app(QuoteService::class)->send($this->quote([['material_id' => $this->router->getKey(), 'description' => 'Roteador', 'quantity' => 1, 'unit_price_cents' => 18990]]));
         app(QuoteService::class)->approve($quote, 'Maria');
-        $this->assertNull($quote->fresh()->order_id);
 
-        Livewire::test(ViewQuote::class, ['record' => $quote->getKey()])
-            ->callAction('convert', ['service_type_id' => $this->install->getKey()])
-            ->assertHasNoActionErrors();
-        $this->assertSame(WorkOrder::query()->sole()->getKey(), $quote->fresh()->order_id);
+        $order = WorkOrder::query()->sole();
+        $this->assertSame($order->getKey(), $quote->fresh()->order_id);
+        $this->assertSame(ServiceType::query()->active()->orderBy('sort')->value('id'), $order->service_type_id);
     }
 
     public function test_links_never_cross_companies(): void

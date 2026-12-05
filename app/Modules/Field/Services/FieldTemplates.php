@@ -54,6 +54,11 @@ class FieldTemplates
         'items_checked' => ['type' => 'check', 'required' => true],
         'observations' => ['type' => 'text'],
         'working_at_end' => ['type' => 'yes_no', 'required' => true],
+        // Electrician (05/12/2026).
+        'circuit_tested' => ['type' => 'yes_no', 'required' => true],
+        'breaker_rating' => ['type' => 'number', 'unit' => 'A'],
+        'voltage_measured' => ['type' => 'number', 'unit' => 'V'],
+        'grounding_checked' => ['type' => 'check'],
     ];
 
     /** Options of the choice items. */
@@ -95,6 +100,17 @@ class FieldTemplates
                 'visit' => ['minutes' => 60, 'items' => ['problem_found', 'solution', 'photo_after']],
             ],
             'materials' => ['camera' => 'un', 'recorder' => 'un', 'hard_drive' => 'un', 'utp_cable' => 'm', 'power_supply' => 'un', 'sensor' => 'un', 'siren' => 'un'],
+        ],
+        // Electrician (05/12/2026, first customer of this business: wiring, panels, showers, outlets, lighting).
+        'electrical' => [
+            'types' => [
+                'install' => ['minutes' => 120, 'items' => ['circuit_tested', 'breaker_rating', 'voltage_measured', 'photo_before', 'photo_after']],
+                'panel' => ['minutes' => 120, 'items' => ['breaker_rating', 'grounding_checked', 'circuit_tested', 'photo_before', 'photo_after']],
+                'repair' => ['minutes' => 60, 'items' => ['problem_found', 'solution', 'circuit_tested', 'photo_after']],
+                'fixtures' => ['minutes' => 60, 'items' => ['working_at_end', 'photo_after']],
+                'visit' => ['minutes' => 30, 'items' => ['problem_found', 'observations']],
+            ],
+            'materials' => ['electric_cable' => 'm', 'breaker' => 'un', 'outlet' => 'un', 'switch' => 'un', 'conduit' => 'm', 'lamp' => 'un', 'shower' => 'un', 'distribution_board' => 'un'],
         ],
         'general' => [
             'types' => [

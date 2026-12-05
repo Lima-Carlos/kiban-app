@@ -54,7 +54,11 @@
             @if ($askSignature)
                 @include('field.partials.signature-input')
             @endif
-            <button type="submit" name="answer" value="approve" style="font-size:17px;padding:15px">{{ __('field.quote_page.approve_button', ['total' => FieldFormat::money($quote->total_cents)]) }}</button>
+            {{-- Impossible to miss (05/12/2026, owner): a green box with the call, and a big green button. --}}
+            <div style="margin-top:18px;padding:14px;border:2px solid #16a34a;border-radius:12px;background:#f0fdf4;text-align:center">
+                <p style="margin:0 0 8px;color:#166534;font-weight:bold;font-size:15px">{{ __('field.quote_page.approve_call') }}</p>
+                <button type="submit" name="answer" value="approve" style="margin-top:0;font-size:18px;padding:17px 12px;background:#16a34a;box-shadow:0 4px 12px rgba(22,163,74,.35)">✓ {{ __('field.quote_page.approve_button', ['total' => FieldFormat::money($quote->total_cents)]) }}</button>
+            </div>
             <p class="muted" style="font-size:12.5px;margin-top:8px">{{ __('field.quote_page.approve_proof', ['company' => $company]) }}</p>
 
             <details style="margin-top:14px">

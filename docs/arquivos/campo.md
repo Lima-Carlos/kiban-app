@@ -452,3 +452,18 @@ Arquivos:
   - o catálogo só aparece quando a empresa tem serviços ou materiais cadastrados;
   - o botão "+ Adicionar item" ficou bem visível.
 - **Dados da empresa no topo das páginas do cliente:** o logo no canto de cima, à esquerda, e embaixo, em letra miúda e corrida, o nome, o responsável, o CNPJ/CPF, os telefones e o e-mail. Tudo vem de **Empresa → Identidade**, que ganhou os campos "Nome do dono" e "Outro telefone" (`company_profiles.owner_name`, `phone_2`; `CompanyProfile::headerLines()`). Aparece no orçamento, no "Pedir orçamento" e na página do cliente.
+
+## Ramo "Eletricista" e o orçamento que sempre vira OS (05/12/2026)
+
+- Ramo novo **"Eletricista e instalações elétricas"** (`electrical` em `FieldTemplates`). Ele já vem com:
+  - 5 tipos de serviço: instalação elétrica, quadro de energia, reparo/curto-circuito, chuveiro-tomadas-iluminação e visita para orçamento;
+  - o checklist de cada tipo: circuito testado, disjuntor, tensão medida, aterramento e fotos;
+  - 8 materiais: cabo, disjuntor, tomada, interruptor, eletroduto, lâmpada, chuveiro e quadro.
+- **O orçamento aprovado sempre vira OS:**
+  - se nenhum item traz um tipo de serviço (itens digitados à mão), a OS usa o primeiro tipo ativo da empresa;
+  - se a empresa ainda não tem nenhum tipo, o sistema cria sozinho um tipo "Serviço" (`QuoteService::genericType()`).
+
+  Antes, esse orçamento ficava esperando alguém escolher o tipo, e a OS não abria.
+- **O cabeçalho das páginas do cliente** mostra só o CNPJ/CPF, os telefones e o **horário de funcionamento** (campo novo na Identidade, `business_hours`). Não mostra mais o nome do dono nem o e-mail.
+- **O botão de aprovar** ficou bem visível: uma caixa verde com "Está de acordo? Toque no botão verde para aprovar." e o botão verde grande.
+- Teste: `tests/Feature/FieldQuoteToOrderTest.php`.

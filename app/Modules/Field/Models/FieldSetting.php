@@ -15,7 +15,7 @@ class FieldSetting extends Model
 {
     use BelongsToTenant, ReportsFirstSteps;
 
-    public const BUSINESSES = ['isp', 'hvac', 'security', 'general', 'none'];
+    public const BUSINESSES = ['isp', 'hvac', 'security', 'electrical', 'general', 'none'];
 
     protected $table = 'fd_settings';
 

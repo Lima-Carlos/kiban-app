@@ -11,6 +11,7 @@ use App\Modules\Field\Models\Customer;
 use App\Modules\Field\Models\FieldSetting;
 use App\Modules\Field\Models\Quote;
 use App\Modules\Field\Models\QuoteItem;
+use App\Modules\Field\Models\ServiceType;
 use App\Modules\Field\Models\Site;
 use App\Modules\Field\Models\WorkOrder;
 use App\Notices\Notice;
@@ -173,11 +174,12 @@ class QuoteService
             return $quote->order;
         }
 
-        $typeId = $serviceTypeId ?? $quote->items()->whereNotNull('service_type_id')->value('service_type_id');
-
-        if ($typeId === null) {
-            return null;
-        }
+        // Items typed by hand carry no type of service (05/12/2026): the approved quote still becomes an order, with
+        // the company's first type, or a plain "Serviço" type created for it when the company has none yet.
+        $typeId = $serviceTypeId
+            ?? $quote->items()->whereNotNull('service_type_id')->value('service_type_id')
+            ?? ServiceType::query()->active()->orderBy('sort')->value('id')
+            ?? $this->genericType()->getKey();
 
         $order = $this->orders->open([
             'customer_id' => $quote->customer_id,
@@ -320,6 +322,22 @@ class QuoteService
             'answered_ip' => $origin['ip'] ?? null,
             'answered_device' => isset($origin['device']) ? mb_substr((string) $origin['device'], 0, 255) : null,
         ];
+    }
+
+    /** A plain "Service" type (no checklist), for a company that has not chosen its business yet. */
+    protected function genericType(): ServiceType
+    {
+        return ServiceType::query()->where('name', __('field.service_types.generic'))->first()
+            ?? ServiceType::create([
+                'name' => __('field.service_types.generic'),
+                'description' => __('field.service_types.generic_help'),
+                'color' => '#4B5563',
+                'duration_minutes' => 60,
+                'checklist' => [],
+                'signature_required' => FieldSetting::current()->signature_required,
+                'photo_required' => false,
+                'sort' => (int) ServiceType::query()->max('sort') + 1,
+            ]);
     }
 
     /** What goes into the work order: the quote's lines and notes. */

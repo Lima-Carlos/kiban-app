@@ -85,7 +85,7 @@ class CompanyProfilePage extends Page
     {
         $profile = CompanyProfile::current();
 
-        $this->form->fill(array_merge($profile->only(['logo_path', 'legal_name', 'document', 'owner_name', 'phone', 'phone_2', 'email', 'website', 'address', 'report_footer']), [
+        $this->form->fill(array_merge($profile->only(['logo_path', 'legal_name', 'document', 'owner_name', 'phone', 'phone_2', 'business_hours', 'email', 'website', 'address', 'report_footer']), [
             'color' => $profile->color(),
             'legal_name' => $profile->name(),
         ]));
@@ -134,6 +134,7 @@ class CompanyProfilePage extends Page
                         TextInput::make('owner_name')->label(__('app.company_profile.owner_name'))->maxLength(120),
                         TextInput::make('phone')->label(__('app.company_profile.phone'))->tel()->maxLength(30),
                         TextInput::make('phone_2')->label(__('app.company_profile.phone_2'))->tel()->maxLength(30),
+                        TextInput::make('business_hours')->label(__('app.company_profile.business_hours'))->placeholder(__('app.company_profile.business_hours_placeholder'))->maxLength(120),
                         TextInput::make('email')->label(__('app.company_profile.email'))->email()->maxLength(255),
                         TextInput::make('website')->label(__('app.company_profile.website'))->maxLength(255),
                         TextInput::make('address')->label(__('app.company_profile.address'))->maxLength(255),
