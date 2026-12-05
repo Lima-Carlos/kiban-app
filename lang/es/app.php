@@ -343,4 +343,9 @@ return [
         'readme_files' => 'Carpeta "arquivos": :count archivos (fotos, recibos, firmas, adjuntos y PDF).',
         'readme_secrets' => 'Por seguridad, los códigos de acceso, PIN y contraseñas no van en el archivo.',
     ],
+    // A "white label" company (CompanyBrand::neutral): the words that replace the Kiban account.
+    'white_label' => [
+        'account' => 'Mi cuenta',
+        'account_lower' => 'mi cuenta',
+    ],
 ];

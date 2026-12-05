@@ -7,6 +7,7 @@ Cada parte do sistema tem uma explicação em português aqui.
 - [login.md](login.md): a entrada pelo Kiban Core, sem senhas na casca.
 - [licenca.md](licenca.md): o que cada empresa pode usar e o funcionamento com o Core fora do ar.
 - [erros-para-o-core.md](erros-para-o-core.md): os erros dos sistemas vão para a lista do Kiban Core e o Telegram do dono (`CoreErrorReporter`).
+- [marca-da-empresa.md](marca-da-empresa.md): o logo e a cor da empresa no sistema, e a empresa "Sem Kiban" (white label), que não vê a Kiban em lugar nenhum.
 - [modulos-e-primeiros-passos.md](modulos-e-primeiros-passos.md): como um sistema (módulo) é montado e o assistente de primeiros passos (e a lista única "Primeiros Passos da Empresa" para quem tem 2 ou mais sistemas).
 - [testes.md](testes.md): os testes automáticos.
 - [frota.md](frota.md): o sistema Kiban Frota (veículos e km, abastecimento, manutenção e agenda, vistorias, avisos, ficha em PDF, planilhas e limpeza de fotos).

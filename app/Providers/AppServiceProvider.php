@@ -37,6 +37,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(TenantContext::class);
         $this->app->scoped(AccessManager::class);
         $this->app->scoped(CurrentModule::class);
+        $this->app->scoped(\App\Support\CompanyBrand::class);
+        // "White label" companies: their own name in place of Kiban in every text (05/12/2026).
+        $this->app->extend('translator', fn (\Illuminate\Translation\Translator $translator) => \App\Support\BrandedTranslator::from($translator));
         $this->app->singleton(ModuleRegistry::class);
         $this->app->singleton(CoreClient::class);
         $this->app->singleton(LicenseVerifier::class);

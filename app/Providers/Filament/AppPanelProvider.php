@@ -25,6 +25,7 @@ use App\Http\Middleware\IdentifyTenant;
 use App\Http\Middleware\RecordAccess;
 use App\Http\Middleware\RevalidateMembership;
 use App\Http\Middleware\SetLocale;
+use App\Support\CompanyBrand;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -54,13 +55,15 @@ class AppPanelProvider extends PanelProvider
             ->default()
             ->id('app')
             ->path('')
-            ->brandName(fn (): string => config('app.name'))
-            ->brandLogo(asset('images/brand/logo.png'))
-            ->darkModeBrandLogo(asset('images/brand/logo-dark.png'))
+            // "With your brand" (05/12/2026): the company's logo and color when it has them (Empresa → Identidade);
+            // a "white label" company never sees the Kiban name or logo (CompanyBrand).
+            ->brandName(fn (): string => app(CompanyBrand::class)->name())
+            ->brandLogo(fn (): ?string => app(CompanyBrand::class)->logo() ?? (app(CompanyBrand::class)->whiteLabel() ? null : asset('images/brand/logo.png')))
+            ->darkModeBrandLogo(fn (): ?string => app(CompanyBrand::class)->logo() ?? (app(CompanyBrand::class)->whiteLabel() ? null : asset('images/brand/logo-dark.png')))
             ->brandLogoHeight('2.75rem')
-            ->favicon(asset('images/brand/favicon.png'))
-            ->colors([
-                'primary' => array_map(Color::convertToOklch(...), config('kiban.brand.primary_palette')),
+            ->favicon(fn (): string => app(CompanyBrand::class)->favicon())
+            ->colors(fn (): array => [
+                'primary' => app(CompanyBrand::class)->palette(),
                 'gray' => Color::Neutral,
             ])
             ->pages([
@@ -90,6 +93,8 @@ class AppPanelProvider extends PanelProvider
                 Action::make('core_account')
                     ->label(fn (): string => __('app.menu.account'))
                     ->icon(Heroicon::OutlinedUserCircle)
+                    // A white label company never goes to the Kiban account (the team handles it).
+                    ->visible(fn (): bool => ! app(CompanyBrand::class)->whiteLabel())
                     ->url(fn (): string => config('kiban.core.url').'/conta')
                     ->openUrlInNewTab(),
                 // The person's own documents (driver's license, medical exam...), read only, when there are any.
@@ -108,6 +113,8 @@ class AppPanelProvider extends PanelProvider
                 Action::make('privacy')
                     ->label(fn (): string => __('app.menu.privacy'))
                     ->icon(Heroicon::OutlinedShieldCheck)
+                    // White label: the company itself answers its people (note for the lawyer in cliente-eletricista.md).
+                    ->visible(fn (): bool => ! app(CompanyBrand::class)->whiteLabel())
                     ->url(fn (): string => config('kiban.core.url').'/conta/privacidade')
                     ->openUrlInNewTab(),
                 ...$this->localeMenuItems(),
@@ -119,9 +126,9 @@ class AppPanelProvider extends PanelProvider
             // The systems of the person as icons at the top of the menu (only with two or more).
             ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.module-switcher'))
             // "Free trial: N days left · See plans" (owner/administrators, while every system is in trial).
-            ->renderHook(PanelsRenderHook::CONTENT_START, fn () => view('filament.trial-banner'))
+            ->renderHook(PanelsRenderHook::CONTENT_START, fn () => app(CompanyBrand::class)->whiteLabel() ? '' : view('filament.trial-banner'))
             // "Your invoice is due in 3 days / today / overdue" (owner/administrators).
-            ->renderHook(PanelsRenderHook::CONTENT_START, fn () => view('filament.payment-banner'))
+            ->renderHook(PanelsRenderHook::CONTENT_START, fn () => app(CompanyBrand::class)->whiteLabel() ? '' : view('filament.payment-banner'))
             // "Step 2 of 9 · Back · Next step" above a company first step opened from the start list.
             ->renderHook(PanelsRenderHook::CONTENT_START, fn () => view('filament.step-guide'))
             ->renderHook(PanelsRenderHook::CONTENT_START, fn () => view('filament.install-hint'))
