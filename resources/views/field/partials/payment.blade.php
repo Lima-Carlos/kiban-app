@@ -10,19 +10,12 @@
         @if (! empty($method))
             <p style="text-align:left;margin:0 0 6px;font-size:14px">{{ $method }}</p>
         @endif
-        <div style="border:1px solid #e5e7eb;border-radius:10px;font-size:14px">
+        {{-- Compact (05/12/2026, owner): one short line per installment, like a note on the side of the page. --}}
+        <div style="border:1px solid #e5e7eb;border-radius:8px;font-size:12.5px;line-height:1.35;max-width:320px">
             @foreach ($payment['rows'] as $row)
-                <div style="display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid #f0f0f0">
-                    <div>
-                        <strong>{{ $row['label'] }}</strong>
-                        <div style="color:#6b7280">{{ __('field.quotes.payment.due', ['date' => $row['due']]) }}</div>
-                    </div>
-                    <div style="text-align:right;white-space:nowrap">
-                        {{ $row['amount'] }}
-                        @if ($row['status'])
-                            <div style="color:{{ $row['color'] }};font-weight:bold;font-size:13px">{{ $row['status'] }}</div>
-                        @endif
-                    </div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 10px;{{ $loop->last ? '' : 'border-bottom:1px solid #f0f0f0' }}">
+                    <span><strong>{{ $row['label'] }}</strong> <span style="color:#6b7280">· {{ $row['due'] }}</span></span>
+                    <span style="white-space:nowrap">{{ $row['amount'] }}@if ($row['status']) <span style="color:{{ $row['color'] }};font-weight:bold">· {{ $row['status'] }}</span>@endif</span>
                 </div>
             @endforeach
         </div>

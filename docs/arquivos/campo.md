@@ -441,3 +441,14 @@ Arquivos:
 - `app/Http/Controllers/Field/QuoteRequestController.php` e `resources/views/field/quote-request.blade.php`;
 - textos em `lang/*/field.php`, no grupo `quote_request`;
 - teste: `tests/Feature/FieldQuoteRequestTest.php`.
+
+## Orçamento mais simples (05/12/2026, pedidos do Carlos)
+
+- **Título do orçamento** (`fd_quotes.title`, por exemplo "Instalação de ar-condicionado"). No link do cliente aparece só o título; sem título, aparecem o número e o cliente.
+- **Aprovar com um botão:** "Aprovo o orçamento de R$ X". Ficam guardados o nome do cliente (o do cadastro, se ele não digitar outro), a data, a hora, o IP e o aparelho. A assinatura com o dedo passou a ser **opcional** e vem desligada em todas as empresas (migration `2026_12_05_120000`). Ela é ligada em Campo → Configurações. Anotado para o advogado: o botão com data, hora, IP e aparelho é a prova do aceite.
+- **Parcelas resumidas** no link: uma linha curta por parcela, numa caixa estreita.
+- **Itens no celular:**
+  - o item numa linha; quantidade e unidade (código curto: un, h, m...) lado a lado; o preço embaixo;
+  - o catálogo só aparece quando a empresa tem serviços ou materiais cadastrados;
+  - o botão "+ Adicionar item" ficou bem visível.
+- **Dados da empresa no topo das páginas do cliente:** o logo no canto de cima, à esquerda, e embaixo, em letra miúda e corrida, o nome, o responsável, o CNPJ/CPF, os telefones e o e-mail. Tudo vem de **Empresa → Identidade**, que ganhou os campos "Nome do dono" e "Outro telefone" (`company_profiles.owner_name`, `phone_2`; `CompanyProfile::headerLines()`). Aparece no orçamento, no "Pedir orçamento" e na página do cliente.

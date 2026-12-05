@@ -65,6 +65,7 @@ class CustomerPortal
             'customer' => $customer,
             'company' => $profile->name(),
             'logo' => $profile->logoDataUrl(),
+            'details' => $profile->headerLines(),
             'color' => $profile->color(),
             'phone' => $profile->phone ?? null,
             'next' => (clone $orders)->whereIn('status', [OrderStatus::Open->value, OrderStatus::Scheduled->value, OrderStatus::InProgress->value, OrderStatus::Paused->value])

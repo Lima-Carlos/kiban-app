@@ -97,6 +97,12 @@ class QuoteResource extends ModuleResource
                 Section::make(__('field.quotes.sections.customer'))
                     ->columns(['default' => 1, 'sm' => 3])
                     ->components([
+                        // What the job is, on top of the customer's page ("Instalação de ar-condicionado", 05/12/2026).
+                        TextInput::make('title')
+                            ->label(__('field.fields.quote_title'))
+                            ->placeholder(__('field.helpers.quote_title'))
+                            ->maxLength(120)
+                            ->columnSpanFull(),
                         FieldFields::customer()
                             ->helperText(__('field.helpers.order_customer'))
                             ->live()
@@ -113,10 +119,13 @@ class QuoteResource extends ModuleResource
                     ]),
                 Section::make(__('field.quotes.sections.items'))
                     ->components([
+                        // Compact on the phone (05/12/2026, owner): the item on one line, then quantity, unit and price
+                        // side by side; the catalog only when the company has one; a clear "+ Add item" button.
                         Repeater::make('items')
                             ->hiddenLabel()
                             ->addActionLabel(__('field.quotes.add_item'))
-                            ->reorderable()
+                            ->addAction(fn (\Filament\Actions\Action $action) => $action->button()->icon(\Filament\Support\Icons\Heroicon::Plus)->color('primary'))
+                            ->reorderable(false)
                             ->defaultItems(1)
                             ->minItems(1)
                             ->live()
@@ -124,42 +133,45 @@ class QuoteResource extends ModuleResource
                                 Hidden::make('service_type_id'),
                                 Hidden::make('material_id'),
                                 Grid::make(['default' => 2, 'sm' => 12])->components([
+                                    // Optional: picking a registered service or material fills the line.
+                                    Select::make('catalog')
+                                        ->label(__('field.fields.from_catalog'))
+                                        ->placeholder(__('field.helpers.from_catalog'))
+                                        ->options(fn (): array => static::catalogOptions())
+                                        ->visible(fn (): bool => ServiceType::query()->active()->exists() || Material::query()->active()->exists())
+                                        ->searchable()
+                                        ->dehydrated(false)
+                                        ->live()
+                                        ->afterStateUpdated(fn (Set $set, ?string $state) => static::fillFromCatalog($set, $state))
+                                        ->columnSpan(['default' => 2, 'sm' => 12]),
                                     TextInput::make('description')
                                         ->label(__('field.fields.item_name'))
                                         ->placeholder(__('field.helpers.item_name'))
                                         ->required()
                                         ->maxLength(255)
-                                        ->columnSpan(['default' => 2, 'sm' => 5]),
+                                        ->columnSpan(['default' => 2, 'sm' => 6]),
                                     TextInput::make('quantity')
-                                        ->label(__('field.fields.quantity'))
+                                        ->label(__('field.fields.quantity_short'))
                                         ->numeric()
                                         ->minValue(0.01)
                                         ->default(1)
                                         ->required()
                                         ->live(onBlur: true)
                                         ->columnSpan(['default' => 1, 'sm' => 2]),
-                                    FieldFields::price('unit_price_cents')
-                                        ->label(__('field.fields.unit_price'))
-                                        ->required()
-                                        ->live(onBlur: true)
-                                        ->columnSpan(['default' => 1, 'sm' => 3]),
                                     Select::make('unit')
                                         ->label(__('field.fields.unit'))
-                                        ->options(collect(Material::UNITS)->mapWithKeys(fn (string $unit): array => [$unit => __('field.units.'.$unit)])->all())
+                                        // The short code (un, h, m...): the full word did not fit beside the quantity on the phone.
+                                        ->options(array_combine(Material::UNITS, Material::UNITS))
                                         ->default('un')
                                         ->selectablePlaceholder(false)
+                                        ->native()
                                         ->required()
                                         ->columnSpan(['default' => 1, 'sm' => 2]),
-                                    // Optional: picking a registered service or material fills the line.
-                                    Select::make('catalog')
-                                        ->label(__('field.fields.from_catalog'))
-                                        ->placeholder(__('field.helpers.from_catalog'))
-                                        ->options(fn (): array => static::catalogOptions())
-                                        ->searchable()
-                                        ->dehydrated(false)
-                                        ->live()
-                                        ->afterStateUpdated(fn (Set $set, ?string $state) => static::fillFromCatalog($set, $state))
-                                        ->columnSpan(['default' => 1, 'sm' => 12]),
+                                    FieldFields::price('unit_price_cents')
+                                        ->label(__('field.fields.price_short'))
+                                        ->required()
+                                        ->live(onBlur: true)
+                                        ->columnSpan(['default' => 2, 'sm' => 2]),
                                 ]),
                             ]),
                         FieldFields::price('discount_cents')

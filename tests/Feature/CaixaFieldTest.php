@@ -143,10 +143,12 @@ class CaixaFieldTest extends TestCase
             ->assertSee(__('payments.down'))
             ->assertSee(__('payments.installment', ['number' => 2, 'count' => 2]))
             ->assertDontSee('data-pix="1"', false)
-            ->assertSee(__('field.quote_page.signature_hint'));
+            ->assertDontSee(__('field.quote_page.signature_hint'));
 
-        // The signature is asked (the company may turn it off).
-        $this->post($link, ['answer' => 'approve', 'name' => 'Maria', 'agree' => '1'])->assertSessionHasErrors(['signature']);
+        // One button by default (05/12/2026); the drawn signature only when the company turns it on.
+        FieldSetting::current()->forceFill(['quote_signature' => true])->save();
+        $this->get($link)->assertSee(__('field.quote_page.signature_hint'));
+        $this->post($link, ['answer' => 'approve', 'name' => 'Maria'])->assertSessionHasErrors(['signature']);
         $this->approve($quote);
         $this->assertSame(QuoteStatus::Approved, $quote->fresh()->status);
         $this->assertTrue(Storage::disk('local')->exists($quote->fresh()->signature_path));

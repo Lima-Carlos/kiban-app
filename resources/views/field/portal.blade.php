@@ -4,7 +4,7 @@
     $row = 'display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f0f0f0;text-align:left;font-size:14px';
     $heading = 'font-size:15px;margin:22px 0 4px;text-align:left';
 @endphp
-<x-layout :title="__('field.portal.title')" :brand="$company" :logo="$logo" :color="$color">
+<x-layout :title="__('field.portal.title')" :brand="$company" :logo="$logo" :color="$color" :details="$details ?? []">
     <h1>{{ __('field.portal.hello', ['name' => $customer->displayName()]) }}</h1>
     <p>{{ __('field.portal.intro', ['company' => $company]) }}</p>
 

@@ -1,5 +1,5 @@
 {{-- "Request a quote" (QuoteRequestController): the company's public page, with its own name, logo and color. --}}
-<x-layout :title="__('field.quote_request.title')" :brand="$company" :logo="$logo" :color="$color">
+<x-layout :title="__('field.quote_request.title')" :brand="$company" :logo="$logo" :color="$color" :details="$details ?? []">
     @if ($sent)
         <h1>{{ __('field.quote_request.thanks') }}</h1>
         <p>{{ __('field.quote_request.thanks_help', ['company' => $company]) }}</p>

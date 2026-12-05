@@ -124,17 +124,17 @@ class FieldQuotesTest extends TestCase
 
         // The customer's page: lines and total; opening it is noted.
         $link = app(QuoteService::class)->link($quote);
-        $this->get($link)->assertOk()->assertSee('Roteador Wi-Fi')->assertSee('529,80')->assertSee(__('field.quote_page.approve'));
+        $this->get($link)->assertOk()->assertSee('Roteador Wi-Fi')->assertSee('529,80')
+            ->assertSee(__('field.quote_page.approve_button', ['total' => \App\Modules\Field\Services\FieldFormat::money($quote->total_cents)]));
         $this->assertNotNull($quote->fresh()->viewed_at);
 
-        // Approving needs the name, the agreement and (since 05/12/2026) the signature drawn with the finger.
-        $this->post($link, ['answer' => 'approve', 'name' => ''])->assertSessionHasErrors(['name', 'agree', 'signature']);
-        $this->post($link, ['answer' => 'approve', 'name' => 'Maria da Silva', 'agree' => '1', 'signature' => EpiTest::SIGNATURE], ['User-Agent' => 'Celular da Maria'])->assertRedirect($link);
+        // Approving is one button (05/12/2026): the customer's name, the time and the device are the proof.
+        $this->post($link, ['answer' => 'approve'], ['User-Agent' => 'Celular da Maria'])->assertRedirect($link);
 
         $quote->refresh();
-        $this->assertSame([QuoteStatus::Approved, 'Maria da Silva', 'Celular da Maria'], [$quote->status, $quote->answered_by, $quote->answered_device]);
-        $this->assertNotNull($quote->signature_path);
-        $this->get($link)->assertSee(__('field.quote_page.approved', ['name' => 'Maria da Silva', 'date' => '03/11/2026']));
+        $this->assertSame([QuoteStatus::Approved, $quote->customer->displayName(), 'Celular da Maria'], [$quote->status, $quote->answered_by, $quote->answered_device]);
+        $this->assertNull($quote->signature_path);
+        $this->get($link)->assertSee(__('field.quote_page.approved', ['name' => $quote->customer->displayName(), 'date' => '03/11/2026']), false);
 
         // It became a work order of the first service, waiting for the agenda, with the quote's lines.
         $order = WorkOrder::query()->sole();

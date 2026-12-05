@@ -211,9 +211,9 @@ class QuoteService
             $quote->site_id = filled($data['site_id']) && Site::query()->where('customer_id', $quote->customer_id)->whereKey($data['site_id'])->exists() ? (int) $data['site_id'] : null;
         }
 
-        foreach (['notes', 'internal_notes'] as $field) {
+        foreach (['title', 'notes', 'internal_notes'] as $field) {
             if (array_key_exists($field, $data)) {
-                $quote->{$field} = filled($data[$field]) ? $data[$field] : null;
+                $quote->{$field} = filled($data[$field]) ? ($field === 'title' ? mb_substr(trim((string) $data[$field]), 0, 120) : $data[$field]) : null;
             }
         }
 

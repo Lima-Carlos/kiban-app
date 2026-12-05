@@ -17,7 +17,7 @@ class CompanyProfile extends Model
 
     public const DEFAULT_COLOR = '#044299';
 
-    protected $fillable = ['logo_path', 'color', 'legal_name', 'document', 'phone', 'email', 'website', 'address', 'report_footer'];
+    protected $fillable = ['logo_path', 'color', 'legal_name', 'document', 'phone', 'email', 'website', 'address', 'report_footer', 'owner_name', 'phone_2'];
 
     public static function current(): self
     {
@@ -28,6 +28,24 @@ class CompanyProfile extends Model
     public function name(): string
     {
         return filled($this->legal_name) ? $this->legal_name : app(TenantContext::class)->get()->name;
+    }
+
+    /**
+     * The small lines next to the logo on the pages the customers see (quote, request, order report): owner,
+     * CNPJ/CPF, phones and e-mail, only what was filled (05/12/2026).
+     *
+     * @return array<int, string>
+     */
+    public function headerLines(): array
+    {
+        $phones = implode(' · ', array_filter([$this->phone, $this->phone_2]));
+
+        return array_values(array_filter([
+            filled($this->owner_name) ? __('app.company_profile.owner_line', ['name' => $this->owner_name]) : null,
+            filled($this->document) ? __('app.company_profile.document_line', ['document' => $this->document]) : null,
+            $phones !== '' ? $phones : null,
+            $this->email,
+        ]));
     }
 
     public function color(): string

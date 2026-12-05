@@ -2,7 +2,7 @@
     Simple public page. Pages made for a company's own customers (e.g. a quote) pass the company's brand:
     `brand` (name), `logo` (data URL) and `color`; without them, the Kiban logo and blue.
 --}}
-@props(['title' => null, 'brand' => null, 'logo' => null, 'color' => null])
+@props(['title' => null, 'brand' => null, 'logo' => null, 'color' => null, 'details' => []])
 @php($color = preg_match('/^#[0-9a-fA-F]{6}$/', (string) $color) ? $color : '#044299')
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -41,10 +41,19 @@
         @endforeach
     </nav>
     <main class="card">
-        @if ($logo)
+        @if ($logo && $details)
+            {{-- Logo at the top left, the company data under it in small print, running across the width (owner, 05/12/2026). --}}
+            <div style="margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid #eee;text-align:left">
+                <img src="{{ $logo }}" alt="{{ $brand }}" style="display:block;max-height:48px;max-width:60%">
+                <div style="margin-top:8px;font-size:11.5px;line-height:1.5;color:#6b7280;overflow-wrap:anywhere">
+                    <strong style="color:#39383A">{{ $brand }}</strong>@foreach ($details as $line) · {{ $line }}@endforeach
+                </div>
+            </div>
+        @elseif ($logo)
             <img class="logo" src="{{ $logo }}" alt="{{ $brand }}">
         @elseif ($brand)
             <div class="brand">{{ $brand }}</div>
+            @foreach ($details as $line)<p class="muted" style="margin:-12px 0 14px">{{ $line }}</p>@endforeach
         @else
             <img class="logo" src="{{ asset('images/brand/logo.png') }}" alt="{{ config('app.name') }}">
         @endif

@@ -94,6 +94,7 @@ class QuoteRequestController extends Controller
         return [
             'company' => $profile->name(),
             'logo' => $profile->logoDataUrl(),
+            'details' => $profile->headerLines(),
             'color' => $profile->color(),
             'phone' => $profile->phone,
         ];

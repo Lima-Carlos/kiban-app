@@ -2,9 +2,15 @@
     use App\Modules\Field\Enums\QuoteStatus;
     use App\Modules\Field\Services\FieldFormat;
 @endphp
-<x-layout :title="$quote->label()" :brand="$company" :logo="$logo" :color="$color">
-    <h1>{{ __('field.quote_page.title', ['company' => $company]) }}</h1>
-    <p>{{ $quote->label() }} · {{ $quote->customer->displayName() }}</p>
+<x-layout :title="$quote->label()" :brand="$company" :logo="$logo" :color="$color" :details="$details ?? []">
+    {{-- The quote title when there is one ("Instalação de ar-condicionado"), the company name otherwise. --}}
+    {{-- Only the title the company wrote (05/12/2026, owner); without one, the quote number and the customer. --}}
+    @if (filled($quote->title))
+        <h1>{{ $quote->title }}</h1>
+    @else
+        <h1>{{ __('field.quote_page.title', ['company' => $company]) }}</h1>
+        <p>{{ $quote->label() }} · {{ $quote->customer->displayName() }}</p>
+    @endif
     @if ($quote->site)
         <p class="muted">{{ $quote->site->address() }}</p>
     @endif
@@ -43,18 +49,13 @@
     @if ($canAnswer)
         <form method="POST" action="{{ route('field.quote.answer', ['token' => $quote->token]) }}" style="text-align:left">
             @csrf
-            <label for="name">{{ __('field.quote_page.your_name') }}</label>
-            <div class="address"><input id="name" name="name" value="{{ old('name') }}" autocomplete="name" maxlength="120"></div>
-            @error('name')<p style="color:#b91c1c;text-align:left">{{ $message }}</p>@enderror
-            <label style="display:flex;gap:8px;align-items:flex-start;font-weight:normal">
-                <input type="checkbox" name="agree" value="1" style="margin-top:3px">
-                <span>{{ __('field.quote_page.agree_text', ['total' => FieldFormat::money($quote->total_cents), 'company' => $company]) }}</span>
-            </label>
-            @error('agree')<p style="color:#b91c1c;text-align:left">{{ $message }}</p>@enderror
+            {{-- One button (05/12/2026): the date, time and device are kept as the proof; the drawn signature only
+                 when the company asks for it. --}}
             @if ($askSignature)
                 @include('field.partials.signature-input')
             @endif
-            <button type="submit" name="answer" value="approve">{{ __('field.quote_page.approve') }}</button>
+            <button type="submit" name="answer" value="approve" style="font-size:17px;padding:15px">{{ __('field.quote_page.approve_button', ['total' => FieldFormat::money($quote->total_cents)]) }}</button>
+            <p class="muted" style="font-size:12.5px;margin-top:8px">{{ __('field.quote_page.approve_proof', ['company' => $company]) }}</p>
 
             <details style="margin-top:14px">
                 <summary style="cursor:pointer;color:#6b7280;font-size:14px">{{ __('field.quote_page.decline_open') }}</summary>

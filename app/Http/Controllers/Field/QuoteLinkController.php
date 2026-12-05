@@ -41,16 +41,18 @@ class QuoteLinkController extends Controller
             if ($request->input('answer') === 'approve') {
                 // An expired or answered quote says so (QuoteService) instead of asking for the signature.
                 $signature = FieldSetting::current()->quote_signature && $quote->status === QuoteStatus::Sent && ! $quote->isExpired();
+                // 05/12/2026 (owner): approving is one button ("I approve this quote of R$ X"); the name is optional
+                // (the customer's own by default) and the time, IP and device are kept as the proof. The drawn
+                // signature is only asked when the company turns it on in the Campo settings.
                 $request->validate([
-                    'name' => ['required', 'string', 'max:120'],
-                    'agree' => ['accepted'],
+                    'name' => ['nullable', 'string', 'max:120'],
                     'signature' => [$signature ? 'required' : 'nullable', 'string', 'starts_with:data:image/png;base64,', 'max:7000000'],
                 ], ['signature.required' => __('field.quote_page.signature_required')], [
                     'name' => __('field.quote_page.your_name'),
-                    'agree' => __('field.quote_page.agree'),
                     'signature' => __('field.quote_page.signature'),
                 ]);
-                $quotes->approve($quote, (string) $request->input('name'), $origin, $request->filled('signature') ? (string) $request->input('signature') : null);
+                $name = filled($request->input('name')) ? trim((string) $request->input('name')) : $quote->customer->displayName();
+                $quotes->approve($quote, $name, $origin, $request->filled('signature') ? (string) $request->input('signature') : null);
             } else {
                 $request->validate(['reason' => ['nullable', 'string', 'max:1000']]);
                 $quotes->decline($quote, $request->input('name'), $request->input('reason'), $origin);
@@ -85,6 +87,7 @@ class QuoteLinkController extends Controller
             'quote' => $quote,
             'company' => $profile->name(),
             'logo' => $profile->logoDataUrl(),
+            'details' => $profile->headerLines(),
             'color' => $profile->color(),
             'canAnswer' => $quote->status === QuoteStatus::Sent && ! $quote->isExpired(),
             'askSignature' => FieldSetting::current()->quote_signature,
