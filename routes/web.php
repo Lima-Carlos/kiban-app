@@ -67,6 +67,10 @@ Route::middleware(['tenant', 'locale'])->group(function (): void {
     Route::post('/os/{order}/relatorio/assinar', [OrderReportController::class, 'sign'])->middleware(['signed', 'throttle:10,1'])->whereNumber('order')->name('field.report.sign');
     Route::get('/os/{order}/relatorio/pdf', [OrderReportController::class, 'pdf'])->middleware('signed')->whereNumber('order')->name('field.report.pdf');
 
+    // Campo: "request a quote", the company's public page (linked from its website). Few requests per minute.
+    Route::get('/pedir-orcamento', [\App\Http\Controllers\Field\QuoteRequestController::class, 'show'])->middleware('throttle:30,1')->name('field.quote-request');
+    Route::post('/pedir-orcamento', [\App\Http\Controllers\Field\QuoteRequestController::class, 'store'])->middleware('throttle:5,10')->name('field.quote-request.store');
+
     // Campo: the customer's page of a quote (no login; a long random link). Few answers per minute.
     Route::get('/orcamento/{token}', [QuoteLinkController::class, 'show'])->where('token', '[A-Za-z0-9]{48}')->name('field.quote');
     Route::post('/orcamento/{token}', [QuoteLinkController::class, 'answer'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:10,1')->name('field.quote.answer');

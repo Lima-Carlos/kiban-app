@@ -886,4 +886,23 @@ return [
         'agenda' => 'Agenda',
         'customers' => 'Customers',
     ],
+    // "Request a quote": the company's public page (QuoteRequestController, 05/12/2026).
+    'quote_request' => [
+        'title' => 'Request a quote',
+        'help' => 'Tell us what you need: :company replies with the quote on WhatsApp.',
+        'name' => 'Your name',
+        'phone' => 'Mobile / WhatsApp',
+        'address' => 'Service address',
+        'optional' => '(optional)',
+        'need' => 'What do you need?',
+        'need_placeholder' => 'E.g.: install 3 sockets and replace the shower.',
+        'send' => 'Send request',
+        'thanks' => 'Request sent!',
+        'thanks_help' => ':company got your request and will reply with the quote on WhatsApp.',
+        'internal' => "Request from the website\nName: :name\nMobile: :phone\nAddress: :address\n\n:need",
+        'notice' => 'Quote request: :name',
+        'notice_body' => ':need',
+        'link' => '"Request a quote" link',
+        'link_help' => 'Put it on your website, on Instagram or send it on WhatsApp: the request becomes a quote here.',
+    ],
 ];

@@ -11,7 +11,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ $title ? $title.' · ' : '' }}{{ $brand ?? config('app.name') }}</title>
-    <link rel="icon" href="{{ asset('images/brand/favicon.png') }}">
+    {{-- A company page (brand given) never shows the Kiban icon: its logo, or a dot in its color (05/12/2026). --}}
+    <link rel="icon" href="{{ $logo ?: ($brand ? 'data:image/svg+xml;base64,'.base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="'.$color.'"/></svg>') : asset('images/brand/favicon.png')) }}">
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; min-height: 100vh; font-family: Arial, Helvetica, sans-serif; background: #f4f5f7; color: #39383A; display: flex; flex-direction: column; align-items: center; justify-content: center; }

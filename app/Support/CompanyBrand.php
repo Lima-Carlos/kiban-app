@@ -89,7 +89,50 @@ class CompanyBrand
     {
         $color = $this->color();
 
-        return $color !== null ? Color::hex($color) : array_map(Color::convertToOklch(...), config('kiban.brand.primary_palette'));
+        return $color !== null ? $this->anchored($color) : array_map(Color::convertToOklch(...), config('kiban.brand.primary_palette'));
+    }
+
+    /**
+     * Filament's palette for a color, with its lightness moved so that the main shade (600, the buttons) is the
+     * chosen color itself. Without this a dark gray came out as a pale gray (05/12/2026); hue and chroma stay.
+     *
+     * @return array<int|string, string>
+     */
+    protected function anchored(string $hex): array
+    {
+        $palette = Color::hex($hex);
+        $lightness = fn (string $oklch): float => (float) (sscanf($oklch, 'oklch(%f %f %f)')[0] ?? 0.5);
+        $target = $this->oklabLightness($hex);
+        $base = $lightness($palette[600]);
+        $top = $lightness($palette[50]);
+        $bottom = $lightness($palette[950]);
+
+        foreach ($palette as $shade => $value) {
+            [$l, $c, $h] = sscanf($value, 'oklch(%f %f %f)');
+            $new = $l >= $base
+                ? $target + ($top > $base ? ($l - $base) / ($top - $base) : 0) * (0.98 - $target)
+                : $target - ($base > $bottom ? ($base - $l) / ($base - $bottom) : 0) * ($target - 0.15);
+            $palette[$shade] = sprintf('oklch(%.4f %.4f %.3f)', max(0, min(1, $new)), $c, $h);
+        }
+
+        return $palette;
+    }
+
+    /** OKLab lightness (0 black … 1 white) of a #rrggbb color. */
+    protected function oklabLightness(string $hex): float
+    {
+        $linear = array_map(function (int $channel): float {
+            $c = $channel / 255;
+
+            return $c <= 0.04045 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+        }, sscanf($hex, '#%02x%02x%02x'));
+        [$r, $g, $b] = $linear;
+
+        $l = (0.4122214708 * $r + 0.5363325363 * $g + 0.0514459929 * $b) ** (1 / 3);
+        $m = (0.2119034982 * $r + 0.6806995451 * $g + 0.1073969566 * $b) ** (1 / 3);
+        $s = (0.0883024619 * $r + 0.2817188376 * $g + 0.6299787005 * $b) ** (1 / 3);
+
+        return 0.2104542553 * $l + 0.7936177850 * $m - 0.0040720468 * $s;
     }
 
     /** Puts the company in place of Kiban in a text (white label only). */

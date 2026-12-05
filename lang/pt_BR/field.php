@@ -886,4 +886,23 @@ return [
         'agenda' => 'Agenda',
         'customers' => 'Clientes',
     ],
+    // "Pedir orçamento": the company's public page (QuoteRequestController, 05/12/2026).
+    'quote_request' => [
+        'title' => 'Pedir orçamento',
+        'help' => 'Conte o que você precisa: a :company responde com o orçamento pelo WhatsApp.',
+        'name' => 'Seu nome',
+        'phone' => 'Celular / WhatsApp',
+        'address' => 'Endereço do serviço',
+        'optional' => '(se quiser)',
+        'need' => 'O que você precisa?',
+        'need_placeholder' => 'Ex.: instalar 3 tomadas e trocar o chuveiro.',
+        'send' => 'Enviar pedido',
+        'thanks' => 'Pedido enviado!',
+        'thanks_help' => 'A :company recebeu o seu pedido e vai responder com o orçamento pelo WhatsApp.',
+        'internal' => "Pedido pelo site\nNome: :name\nCelular: :phone\nEndereço: :address\n\n:need",
+        'notice' => 'Pedido de orçamento: :name',
+        'notice_body' => ':need',
+        'link' => 'Link do "Pedir orçamento"',
+        'link_help' => 'Ponha no seu site, no Instagram ou mande pelo WhatsApp: o pedido vira um orçamento aqui.',
+    ],
 ];

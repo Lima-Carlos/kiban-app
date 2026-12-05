@@ -424,3 +424,20 @@ Explicação completa e decisões em `conexoes.md`.
 ## Km na chegada: opcional (02/11/2026)
 O km do veículo no "Cheguei" agora vem **desligado**: o técnico raramente lembra do km na porta do cliente, e a Frota já recebe o km pelos abastecimentos e vistorias. Quem quiser liga em Configurações do Campo → "Pedir o km do veículo na chegada" (`fd_settings.ask_km`).
 
+
+## "Pedir orçamento" pelo site (05/12/2026)
+
+A empresa tem uma página pública, `/<empresa>/pedir-orcamento`, sem login. Ela aparece com o nome, o logo e a cor da empresa, nunca com a marca da Kiban.
+
+- O link fica em **Campo → Configurações**, com o botão de copiar. Dá para pôr no site, no Instagram ou mandar pelo WhatsApp.
+- O visitante deixa o nome, o celular, o endereço (se quiser) e o que precisa.
+- O sistema acha o cliente pelo celular, ou cria um novo, e abre um **orçamento em rascunho** com o pedido nas anotações internas.
+- A equipe do escritório recebe o aviso no sino. Daí é só pôr os itens e o preço e mandar o link do orçamento, como sempre.
+- Contra robôs: um campo escondido e no máximo 5 pedidos a cada 10 minutos por aparelho.
+- Só funciona com o Campo ativo e fora do modo somente consulta; sem ele, a página dá "não encontrada".
+
+Arquivos:
+
+- `app/Http/Controllers/Field/QuoteRequestController.php` e `resources/views/field/quote-request.blade.php`;
+- textos em `lang/*/field.php`, no grupo `quote_request`;
+- teste: `tests/Feature/FieldQuoteRequestTest.php`.

@@ -32,3 +32,5 @@ Feito para o cliente eletricista (`kiban-core/docs/planejamento/cliente-eletrici
 - `app/Providers/Filament/AppPanelProvider.php`: usa o `CompanyBrand` no logo, no nome, na cor, no ícone, no menu do usuário e nas faixas.
 - `lang/*/app.php`, grupo `white_label`: as palavras que entram no lugar de "conta Kiban".
 - Teste: `tests/Feature/CompanyBrandTest.php`.
+
+**Tons da cor (05/12/2026):** a cor da empresa vira a cor dos botões **do jeito que foi escolhida**. O `CompanyBrand::anchored()` ajusta os tons claros e escuros em volta dela. Sem esse ajuste, um cinza-escuro saía cinza-claro, porque o gerador de tons do Filament põe toda cor num tom médio. As páginas públicas da empresa também deixam de mostrar o ícone da Kiban na aba: aparece o logo da empresa ou uma bolinha na cor dela.

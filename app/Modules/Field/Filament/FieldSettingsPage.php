@@ -73,6 +73,16 @@ class FieldSettingsPage extends Page
             ->statePath('data')
             ->columns(1)
             ->components([
+                // The public "Request a quote" page, to put on the website, Instagram or WhatsApp (05/12/2026).
+                Section::make(__('field.quote_request.link'))
+                    ->description(__('field.quote_request.link_help'))
+                    ->components([
+                        \Filament\Infolists\Components\TextEntry::make('quote_request_link')
+                            ->hiddenLabel()
+                            ->state(fn (): string => route('field.quote-request'))
+                            ->copyable()
+                            ->url(fn (): string => route('field.quote-request'), shouldOpenInNewTab: true),
+                    ]),
                 Section::make(__('field.settings.business'))
                     ->description(__('field.settings.business_help'))
                     ->components([
