@@ -11,6 +11,8 @@ use App\Filament\Pages\PeoplePage;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Modules\Agenda\AgendaModule;
+use App\Modules\Caixa\CaixaModule;
+use App\Modules\Caixa\Filament\Receivables\ReceivableResource;
 use App\Modules\Agenda\Filament\CalendarPage;
 use App\Modules\Field\FieldModule;
 use App\Modules\Field\Filament\Dashboard\FieldDashboard;
@@ -151,6 +153,12 @@ class ConnectionCatalog
             new Connection('rotina_clock', [$rotina, $clock], 'heroicon-o-clock',
                 audience: fn (User $user): bool => $this->is($user, $rotina, 'manager') || $this->is($user, $clock, 'manager'),
                 url: fn (): string => SummaryPage::getUrl(),
+            ),
+            // Campo + Caixa: a quote approved by the customer on the link becomes a charge with its installments, and
+            // the customer's links show the installments and the Pix.
+            new Connection('caixa_field', [$field, CaixaModule::KEY], 'heroicon-o-banknotes',
+                audience: fn (User $user): bool => $this->is($user, CaixaModule::KEY, 'manager', 'staff') || $this->is($user, $field, 'manager', 'dispatcher'),
+                url: fn (): string => ReceivableResource::getUrl('index'),
             ),
             // Any pair: one register of people, one login, profiles that give two systems at once.
             new Connection('one_person', [$fleet, $clock, $field, $agenda], 'heroicon-o-users',
@@ -409,7 +417,8 @@ class ConnectionCatalog
     {
         $keys = collect($this->all())->flatMap(fn (Connection $connection): array => $connection->modules)->unique()->all();
 
-        return array_intersect_key($this->modules->all(), array_flip($keys));
+        // A module ready but not in the Core's catalog yet (Module::forSale) is not offered.
+        return array_filter(array_intersect_key($this->modules->all(), array_flip($keys)), fn (Module $module): bool => $module->forSale());
     }
 
     /** The company's day, for "Got it" (hidden until tomorrow). */

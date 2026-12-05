@@ -542,6 +542,7 @@ class OrderResource extends ModuleResource
             'delayed' => __('field.events.delayed', ['minutes' => $data['minutes'] ?? '—']).(filled($data['reason'] ?? null) ? ': '.$data['reason'] : ''),
             'handed_off' => __('field.events.handed_off', ['technician' => $data['technician'] ?? '—', 'reason' => $data['reason'] ?? '']),
             'rated' => __('field.events.rated', ['rating' => $data['rating'] ?? '—']).(filled($data['comment'] ?? null) ? ': '.$data['comment'] : ''),
+            'signed_on_link' => __('field.events.signed_on_link', ['name' => $data['name'] ?? '—', 'ip' => $data['ip'] ?? '—']),
             default => $event->type,
         };
     }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Field\Enums\OrderStatus;
 use App\Modules\Field\FieldModule;
 use App\Modules\Field\Models\WorkOrder;
+use App\Modules\Field\Services\FieldException;
 use App\Modules\Field\Services\OrderReport;
 use App\Modules\Field\Services\WorkOrderService;
 use App\Tenancy\TenantContext;
@@ -16,6 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The customer's page of a work order report (no login, signed link) and its PDF. Only done orders have a report.
+ * The page also shows the order's charge (with the Caixa) and lets the customer sign when nobody signed at the place.
  */
 class OrderReportController extends Controller
 {
@@ -36,6 +38,28 @@ class OrderReportController extends Controller
         $orders->rate($record, (int) $data['rating'], $data['comment'] ?? null);
 
         return redirect()->to($reports->url($record).'#rating');
+    }
+
+    /** The customer signs the done order on the link (only when nobody signed it at the place). */
+    public function sign(Request $request, int $order, OrderReport $reports, WorkOrderService $orders): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'signature' => ['required', 'string', 'starts_with:data:image/png;base64,', 'max:7000000'],
+        ], ['signature.required' => __('field.quote_page.signature_required')], [
+            'name' => __('field.quote_page.your_name'),
+            'signature' => __('field.quote_page.signature'),
+        ]);
+
+        $record = $this->order($order);
+
+        try {
+            $orders->signOnLink($record, (string) $data['name'], (string) $data['signature'], ['ip' => $request->ip(), 'device' => (string) $request->userAgent()]);
+        } catch (FieldException $exception) {
+            return redirect()->to($reports->url($record).'#sign')->withErrors(['signature' => $exception->getMessage()]);
+        }
+
+        return redirect()->to($reports->url($record).'#sign');
     }
 
     public function pdf(int $order, OrderReport $reports): Response

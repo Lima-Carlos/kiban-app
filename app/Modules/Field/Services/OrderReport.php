@@ -2,6 +2,7 @@
 
 namespace App\Modules\Field\Services;
 
+use App\Connections\Bridges\FieldCaixa;
 use App\Models\CompanyProfile;
 use App\Modules\Field\Filament\Orders\OrderResource;
 use App\Modules\Field\Models\OrderPhoto;
@@ -78,6 +79,10 @@ class OrderReport
             'code' => $this->verificationCode($order),
             'pdfUrl' => $this->pdfUrl($order),
             'rateUrl' => URL::signedRoute('field.report.rate', ['order' => $order->getKey()]),
+            // Nobody signed at the place: the customer can sign on the link.
+            'signUrl' => $order->signature_path === null ? URL::signedRoute('field.report.sign', ['order' => $order->getKey()]) : null,
+            // The order's payment: the Caixa's charge (paid/open and the Pix) or the terms of the quote it came from.
+            'payment' => app(FieldCaixa::class)->forOrder($order),
         ];
     }
 

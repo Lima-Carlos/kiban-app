@@ -35,7 +35,7 @@ class CreateQuote extends CreateRecord
     protected function handleRecordCreation(array $data): Model
     {
         try {
-            return app(QuoteService::class)->create($data, (array) ($data['items'] ?? []), auth()->user());
+            return app(QuoteService::class)->create(QuoteResource::paymentData($data), (array) ($data['items'] ?? []), auth()->user());
         } catch (FieldException $exception) {
             Notification::make()->danger()->title($exception->getMessage())->send();
 

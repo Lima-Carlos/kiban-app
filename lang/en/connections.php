@@ -29,6 +29,10 @@ return [
         'plans' => 'Learn about :system and the plans',
     ],
     'items' => [
+        'caixa_field' => [
+            'title' => 'The approved quote becomes a charge in the Cash',
+            'body' => 'When the customer approves the quote on the link, the charge shows up in the Cash by itself, with the down payment and the installments. The quote and work order links show the installments and the Pix for the customer to pay.',
+        ],
         'stock_field' => [
             'title' => 'Work order materials leave the technician\'s vehicle',
             'body' => 'What the technician writes down on the work order leaves their own stock by itself. If the material is removed from the order, it comes back. The warehouse sees what each technician has and what is running out.',

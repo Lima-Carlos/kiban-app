@@ -131,6 +131,33 @@ class WorkOrderService
         return true;
     }
 
+    /**
+     * The customer signs a done order on the report's link (when nobody signed it at the place): the name, the
+     * signature drawn with the finger and, in the history, the address and device it came from. Only once.
+     *
+     * @param  array{ip?: ?string, device?: ?string}  $origin
+     */
+    public function signOnLink(WorkOrder $order, string $name, ?string $image, array $origin = []): WorkOrder
+    {
+        if ($order->status !== OrderStatus::Done || $order->signature_path !== null) {
+            throw new FieldException(__('field.errors.already_signed'));
+        }
+
+        if (blank($name)) {
+            throw new FieldException(__('field.errors.signature_name_required'));
+        }
+
+        $path = app(FieldPhotoStore::class)->fromDataUrl($image, (int) $order->getKey()) ?? throw new FieldException(__('field.errors.signature_invalid'));
+        $order->forceFill(['signature_path' => $path, 'signed_by' => mb_substr(trim($name), 0, 120), 'signed_at' => now()])->save();
+        $this->log($order, 'signed_on_link', [
+            'name' => $order->signed_by,
+            'ip' => $origin['ip'] ?? null,
+            'device' => isset($origin['device']) ? mb_substr((string) $origin['device'], 0, 255) : null,
+        ], null);
+
+        return $order;
+    }
+
     /** Puts the order on a technician's agenda at a time (or moves it). */
     public function schedule(WorkOrder $order, User $technician, CarbonInterface $at, ?int $minutes, ?User $by): WorkOrder
     {

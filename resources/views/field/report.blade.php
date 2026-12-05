@@ -88,6 +88,22 @@
             <div style="font-size:14px">{{ $order->signed_by }} · {{ $order->signed_at?->setTimezone(\App\Modules\Field\Filament\Orders\OrderResource::timezone())->translatedFormat(__('app.datetime_format')) }}</div>
         @endif
 
+        @if ($signUrl)
+            {{-- Nobody signed at the place: the customer signs here (name + finger). --}}
+            <h2 id="sign">{{ __('field.report.sign_title') }}</h2>
+            <form method="POST" action="{{ $signUrl }}">
+                @csrf
+                <p style="font-size:14px;margin:0 0 4px">{{ __('field.report.sign_help', ['company' => $company]) }}</p>
+                <label for="sign-name" style="display:block;font-size:13px;color:#6b7280;margin-top:8px">{{ __('field.quote_page.your_name') }}</label>
+                <input id="sign-name" name="name" value="{{ old('name') }}" maxlength="120" autocomplete="name" style="width:100%;border:1px solid #d1d5db;border-radius:8px;padding:10px;font-size:15px">
+                @error('name')<p style="color:#b91c1c">{{ $message }}</p>@enderror
+                @include('field.partials.signature-input')
+                <button type="submit" class="button" style="border:0;cursor:pointer;margin-top:8px">{{ __('field.report.sign_send') }}</button>
+            </form>
+        @endif
+
+        @include('field.partials.payment', ['payment' => $payment, 'color' => $color])
+
         {{-- The customer's rating (once). --}}
         <h2 id="rating">{{ __('field.report.rating_title') }}</h2>
         @if ($order->rated_at)

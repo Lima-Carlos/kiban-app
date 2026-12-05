@@ -8,6 +8,8 @@
     <h1>{{ __('field.portal.hello', ['name' => $customer->displayName()]) }}</h1>
     <p>{{ __('field.portal.intro', ['company' => $company]) }}</p>
 
+    @include('field.partials.payment', ['payment' => $payment, 'color' => $color, 'title' => __('field.portal.to_pay')])
+
     @if ($next->isNotEmpty())
         <h2 style="{{ $heading }}">{{ __('field.portal.next') }}</h2>
         @foreach ($next as $order)
@@ -60,7 +62,7 @@
         @endforeach
     @endif
 
-    @if ($next->isEmpty() && $quotes->isEmpty() && $done->isEmpty() && count($equipment) === 0)
+    @if ($next->isEmpty() && $quotes->isEmpty() && $done->isEmpty() && count($equipment) === 0 && empty($payment))
         <p>{{ __('field.portal.empty') }}</p>
     @endif
 </x-layout>

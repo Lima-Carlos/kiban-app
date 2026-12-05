@@ -2,6 +2,7 @@
 
 namespace App\Modules\Field\Services;
 
+use App\Connections\Bridges\FieldCaixa;
 use App\Models\CompanyProfile;
 use App\Modules\Field\Enums\OrderStatus;
 use App\Modules\Field\Enums\QuoteStatus;
@@ -72,6 +73,8 @@ class CustomerPortal
             'quotes' => Quote::query()->where('customer_id', $customer->getKey())->whereIn('status', [QuoteStatus::Sent->value, QuoteStatus::Approved->value])
                 ->where('created_at', '>=', now()->subYear())->orderByDesc('created_at')->limit(20)->get(),
             'equipment' => $this->equipment($customer),
+            // With the Caixa: what is still to pay (installments) and the Pix of the oldest one.
+            'payment' => app(FieldCaixa::class)->forCustomer($customer),
             'reports' => app(OrderReport::class),
         ];
     }

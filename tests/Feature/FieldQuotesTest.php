@@ -127,12 +127,13 @@ class FieldQuotesTest extends TestCase
         $this->get($link)->assertOk()->assertSee('Roteador Wi-Fi')->assertSee('529,80')->assertSee(__('field.quote_page.approve'));
         $this->assertNotNull($quote->fresh()->viewed_at);
 
-        // Approving needs the name and the agreement.
-        $this->post($link, ['answer' => 'approve', 'name' => ''])->assertSessionHasErrors(['name', 'agree']);
-        $this->post($link, ['answer' => 'approve', 'name' => 'Maria da Silva', 'agree' => '1'], ['User-Agent' => 'Celular da Maria'])->assertRedirect($link);
+        // Approving needs the name, the agreement and (since 05/12/2026) the signature drawn with the finger.
+        $this->post($link, ['answer' => 'approve', 'name' => ''])->assertSessionHasErrors(['name', 'agree', 'signature']);
+        $this->post($link, ['answer' => 'approve', 'name' => 'Maria da Silva', 'agree' => '1', 'signature' => EpiTest::SIGNATURE], ['User-Agent' => 'Celular da Maria'])->assertRedirect($link);
 
         $quote->refresh();
         $this->assertSame([QuoteStatus::Approved, 'Maria da Silva', 'Celular da Maria'], [$quote->status, $quote->answered_by, $quote->answered_device]);
+        $this->assertNotNull($quote->signature_path);
         $this->get($link)->assertSee(__('field.quote_page.approved', ['name' => 'Maria da Silva', 'date' => '03/11/2026']));
 
         // It became a work order of the first service, waiting for the agenda, with the quote's lines.

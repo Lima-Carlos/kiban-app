@@ -36,6 +36,15 @@ abstract class Module
     }
 
     /**
+     * Offered to companies that do not have it yet (e.g. "With the Ponto, you would also have..." on the
+     * Integrations page). False for a module that is ready but has no price in the Core's catalog yet.
+     */
+    public function forSale(): bool
+    {
+        return true;
+    }
+
+    /**
      * Filament screens of the module (shown only to companies whose license includes it).
      *
      * @return array<int, class-string>

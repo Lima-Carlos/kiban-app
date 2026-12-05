@@ -26,7 +26,7 @@ class EditQuote extends EditRecord
         /** @var Quote $quote */
         $quote = $this->getRecord();
 
-        return $data + [
+        return QuoteResource::paymentFormData($quote) + $data + [
             'items' => $quote->items->map(fn (QuoteItem $item): array => $item->only(['service_type_id', 'material_id', 'description', 'unit', 'unit_price_cents']) + ['quantity' => (float) $item->quantity])->all(),
         ];
     }
@@ -38,7 +38,7 @@ class EditQuote extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         try {
-            return app(QuoteService::class)->update($record, $data, (array) ($data['items'] ?? []));
+            return app(QuoteService::class)->update($record, QuoteResource::paymentData($data), (array) ($data['items'] ?? []));
         } catch (FieldException $exception) {
             Notification::make()->danger()->title($exception->getMessage())->send();
 
