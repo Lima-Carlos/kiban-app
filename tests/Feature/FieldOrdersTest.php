@@ -262,4 +262,23 @@ class FieldOrdersTest extends TestCase
         app(PeopleService::class)->add($this->company, ['name' => 'Davi', 'phone' => '11977770003'], ['campo' => ['role' => 'dispatcher']], $this->owner);
         $this->assertSame(FieldRole::Dispatcher->value, app(AccessManager::class)->role(User::query()->where('name', 'Davi')->sole(), 'campo'));
     }
+
+    public function test_the_owner_who_also_does_the_services_can_be_scheduled(): void
+    {
+        $order = app(WorkOrderService::class)->open(['customer_id' => $this->customer->getKey(), 'service_type_id' => $this->install->getKey()], $this->owner);
+
+        // Off (the default): only technicians.
+        $this->assertArrayNotHasKey($this->owner->getKey(), OrderResource::technicianOptions());
+        $this->assertFalse(\App\Modules\Field\Filament\MyOrdersPage::canAccess());
+
+        // On (small company, Campo settings): the manager is scheduled and has "My orders".
+        FieldSetting::current()->update(['managers_attend' => true]);
+        $this->assertArrayHasKey($this->owner->getKey(), OrderResource::technicianOptions());
+        app(WorkOrderService::class)->schedule($order, $this->owner, now()->addDay(), 60, $this->owner);
+        $this->assertSame($this->owner->getKey(), $order->refresh()->technician_id);
+        $this->assertTrue(\App\Modules\Field\Filament\MyOrdersPage::canAccess());
+
+        // The plan's limit still counts only the technicians.
+        $this->assertCount(1, app(\App\Modules\Field\Services\FieldAccess::class)->technicians(onlyTechnicians: true));
+    }
 }

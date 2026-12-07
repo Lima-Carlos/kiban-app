@@ -64,7 +64,7 @@ class FieldSettingsPage extends Page
 
     public function mount(): void
     {
-        $this->form->fill(FieldSetting::current()->only(['business', 'currency', 'signature_required', 'ask_km', 'quote_signature', 'travel_speed_kmh', 'route_factor', 'leave_alert_minutes', 'return_days', 'base_latitude', 'base_longitude']));
+        $this->form->fill(FieldSetting::current()->only(['business', 'currency', 'signature_required', 'ask_km', 'quote_signature', 'managers_attend', 'travel_speed_kmh', 'route_factor', 'leave_alert_minutes', 'return_days', 'base_latitude', 'base_longitude']));
     }
 
     public function form(Schema $schema): Schema
@@ -112,6 +112,10 @@ class FieldSettingsPage extends Page
                         Toggle::make('quote_signature')
                             ->label(__('field.settings.quote_signature'))
                             ->helperText(__('field.settings.quote_signature_help'))
+                            ->inline(false),
+                        Toggle::make('managers_attend')
+                            ->label(__('field.settings.managers_attend'))
+                            ->helperText(__('field.settings.managers_attend_help'))
                             ->inline(false),
                     ]),
                 Section::make(__('field.settings.day'))

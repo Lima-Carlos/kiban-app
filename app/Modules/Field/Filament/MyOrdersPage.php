@@ -39,7 +39,7 @@ class MyOrdersPage extends Page
     {
         $tenant = app(TenantContext::class)->current();
 
-        return $tenant !== null && $tenant->license()->hasModule(FieldModule::KEY) && app(FieldAccess::class)->role() === FieldRole::Technician;
+        return $tenant !== null && $tenant->license()->hasModule(FieldModule::KEY) && app(FieldAccess::class)->attends(app(FieldAccess::class)->role());
     }
 
     public static function getNavigationLabel(): string

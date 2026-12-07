@@ -59,7 +59,7 @@ class FieldPeople
         $license = app(TenantContext::class)->get()->license();
         $max = $license->limitWithTolerance(FieldModule::KEY, FieldModule::LIMIT_TECHNICIANS);
 
-        if ($max !== null && $this->access->technicians()->count() >= $max) {
+        if ($max !== null && $this->access->technicians(onlyTechnicians: true)->count() >= $max) {
             throw new PersonRuleException(__('field.errors.technician_limit', ['limit' => $license->limit(FieldModule::KEY, FieldModule::LIMIT_TECHNICIANS)]));
         }
     }

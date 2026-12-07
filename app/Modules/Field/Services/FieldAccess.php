@@ -6,6 +6,7 @@ use App\Access\AccessManager;
 use App\Models\User;
 use App\Modules\Field\Enums\FieldRole;
 use App\Modules\Field\FieldModule;
+use App\Modules\Field\Models\FieldSetting;
 use App\Tenancy\TenantContext;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -40,14 +41,16 @@ class FieldAccess
     }
 
     /**
-     * Technicians of the company (they get work orders on the agenda), by name.
+     * Technicians of the company (they get work orders on the agenda), by name. With "managers attend too" on
+     * (Campo settings, small companies where the owner does the services), the managers come too, unless
+     * $onlyTechnicians (the plan's limit counts only the technicians).
      *
      * @return Collection<int, User>
      */
-    public function technicians(): Collection
+    public function technicians(bool $onlyTechnicians = false): Collection
     {
         return $this->context->get()->users()->get()
-            ->filter(fn (User $user): bool => $this->role($user) === FieldRole::Technician)
+            ->filter(fn (User $user): bool => $onlyTechnicians ? $this->role($user) === FieldRole::Technician : $this->attends($this->role($user)))
             ->sortBy('name')
             ->values()
             ->toBase();
@@ -55,6 +58,13 @@ class FieldAccess
 
     public function isTechnician(User $user): bool
     {
-        return $user->belongsToTenant($this->context->get()) && $this->role($user) === FieldRole::Technician;
+        return $user->belongsToTenant($this->context->get()) && $this->attends($this->role($user));
+    }
+
+    /** Whether someone with this role does services (is scheduled and has "My orders"). */
+    public function attends(FieldRole $role): bool
+    {
+        return $role === FieldRole::Technician
+            || ($role === FieldRole::Manager && FieldSetting::current()->managers_attend);
     }
 }
