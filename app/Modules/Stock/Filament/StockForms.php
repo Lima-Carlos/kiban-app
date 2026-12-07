@@ -23,7 +23,9 @@ class StockForms
 
     public static function location(string $name = 'location_id', ?string $label = null): Select
     {
-        return Select::make($name)->label($label ?? __('stock.fields.location'))->options(fn (): array => Location::options())->searchable()->required();
+        // Without any place yet, say where to create one (the list alone was empty and silent).
+        return Select::make($name)->label($label ?? __('stock.fields.location'))->options(fn (): array => Location::options())->searchable()->required()
+            ->helperText(fn (): ?string => Location::options() === [] ? __('stock.helpers.no_locations') : null);
     }
 
     public static function quantity(string $name = 'quantity', ?string $label = null): TextInput

@@ -116,6 +116,7 @@ return [
         'customer' => 'Cliente',
     ],
     'helpers' => [
+        'no_locations' => 'Todavía no hay lugares. Registra el almacén o el auto del técnico en Inventario → Lugares.',
         'unit_cost' => 'Opcional. Con el costo, el sistema calcula el costo promedio del ítem y el valor guardado en cada lugar. Por la factura (XML), el costo viene solo.',
         'min_quantity' => 'Por debajo de esto, el artículo aparece en "Atención" en el Inicio.',
         'serialized' => 'Cada unidad con su número de serie (equipos en comodato).',

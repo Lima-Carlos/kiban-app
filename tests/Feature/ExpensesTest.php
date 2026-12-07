@@ -194,7 +194,7 @@ class ExpensesTest extends TestCase
         // Claiming from the screen: the rule refuses without the receipt and keeps the window open.
         Livewire::test(ManageClaims::class)
             ->callAction('create', ['spent_on' => '2026-11-03', 'category_id' => $this->category('toll')->getKey(), 'amount' => '12.50', 'description' => 'Pedágio'])
-            ->assertNotified(__('expenses.errors.receipt'));
+            ->assertHasActionErrors(['receipt_path' => 'required']);
         Livewire::test(ManageClaims::class)
             ->callAction('create', ['spent_on' => '2026-11-03', 'category_id' => $this->category('other')->getKey(), 'amount' => '12.50', 'description' => 'Água'])
             ->assertHasNoActionErrors();

@@ -43,6 +43,15 @@ class AgendaSetting extends Model
         return static::query()->first() ?? static::create(['currency' => Country::currency()])->refresh();
     }
 
+    /**
+     * Pets, sizes and "pick up and bring back" only make sense for a pet shop (also the companies that never chose a
+     * business: the Agenda started as a pet shop agenda). Any other business sees only the client.
+     */
+    public static function forPets(): bool
+    {
+        return in_array(static::current()->business, [null, 'petshop'], true);
+    }
+
     public function isConfigured(): bool
     {
         return $this->configured_at !== null;

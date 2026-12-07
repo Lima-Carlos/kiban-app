@@ -33,7 +33,7 @@ return [
 
     'fields' => [
         'active' => 'Ativo', 'inactive' => 'inativo', 'address' => 'Endereço', 'birth_date' => 'Nascimento', 'breed' => 'Raça',
-        'cancel_reason' => 'Motivo (opcional)', 'client' => 'Cliente', 'client_name' => 'Nome do cliente (tutor)', 'coat' => 'Pelagem',
+        'cancel_reason' => 'Motivo (opcional)', 'client' => 'Cliente', 'client_name' => 'Nome do cliente (tutor)', 'client_name_plain' => 'Nome do cliente', 'coat' => 'Pelagem',
         'color' => 'Cor', 'commission' => 'Comissão', 'cpf' => 'CPF (opcional)', 'date' => 'Dia', 'days' => 'dias',
         'description' => 'Descrição', 'dropoff' => 'Levar de volta', 'duration' => 'Tempo', 'expires_on' => 'Vence em',
         'follows_time_clock' => 'Seguir o horário do Ponto', 'from' => 'De', 'hours' => 'Horário', 'is_addon' => 'Adicional',

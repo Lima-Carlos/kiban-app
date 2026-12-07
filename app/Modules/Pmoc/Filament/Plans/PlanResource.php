@@ -63,6 +63,17 @@ class PlanResource extends ModuleResource
         return __('pmoc.plans.plural');
     }
 
+    // "Planos de manutenção", never "Planos De Manutenção" (Filament capitalizes every word by default).
+    public static function getTitleCaseModelLabel(): string
+    {
+        return \Illuminate\Support\Str::ucfirst(static::getModelLabel());
+    }
+
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return \Illuminate\Support\Str::ucfirst(static::getPluralModelLabel());
+    }
+
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->with(['customer', 'site'])->withCount(['equipment' => fn (Builder $query) => $query->where('is_active', true)]);
@@ -138,7 +149,7 @@ class PlanResource extends ModuleResource
                 Section::make(__('pmoc.plans.equipment'))
                     ->description(__('pmoc.plans.equipment_help'))
                     ->components([
-                        Repeater::make('equipment')
+                        Repeater::make('equipment')->label(__('pmoc.plans.equipment'))
                             ->hiddenLabel()
                             ->relationship('equipment')
                             ->defaultItems(1)

@@ -116,6 +116,7 @@ return [
         'customer' => 'Cliente',
     ],
     'helpers' => [
+        'no_locations' => 'Nenhum local ainda. Cadastre o almoxarifado ou o carro do técnico em Estoque → Locais.',
         'unit_cost' => 'Opcional. Com o custo, o sistema calcula o custo médio do item e o valor guardado em cada local. Pela nota (XML), o custo vem sozinho.',
         'min_quantity' => 'Abaixo disso, o item aparece em "Atenção" no Início.',
         'serialized' => 'Cada unidade com o seu número de série (equipamentos de comodato).',

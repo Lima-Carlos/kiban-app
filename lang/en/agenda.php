@@ -33,7 +33,7 @@ return [
 
     'fields' => [
         'active' => 'Active', 'inactive' => 'inactive', 'address' => 'Address', 'birth_date' => 'Birth date', 'breed' => 'Breed',
-        'cancel_reason' => 'Reason (optional)', 'client' => 'Client', 'client_name' => 'Client name (owner)', 'coat' => 'Coat',
+        'cancel_reason' => 'Reason (optional)', 'client' => 'Client', 'client_name' => 'Client name (owner)', 'client_name_plain' => 'Client name', 'coat' => 'Coat',
         'color' => 'Color', 'commission' => 'Commission', 'cpf' => 'Tax ID (optional)', 'date' => 'Day', 'days' => 'days',
         'description' => 'Description', 'dropoff' => 'Drop off', 'duration' => 'Time', 'expires_on' => 'Expires on',
         'follows_time_clock' => 'Follow the Time Clock schedule', 'from' => 'From', 'hours' => 'Hours', 'is_addon' => 'Add-on',

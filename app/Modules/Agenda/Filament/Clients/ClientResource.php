@@ -6,6 +6,7 @@ use App\Filament\Support\ModuleResource;
 use App\Modules\Agenda\AgendaModule;
 use App\Modules\Agenda\Enums\ItemSize;
 use App\Modules\Agenda\Enums\Species;
+use App\Modules\Agenda\Models\AgendaSetting;
 use App\Modules\Agenda\Models\Appointment;
 use App\Modules\Agenda\Models\Client;
 use App\Modules\Agenda\Models\Item;
@@ -88,6 +89,7 @@ class ClientResource extends ModuleResource
                     ->columns(['default' => 1, 'sm' => 2])
                     ->components(static::clientFields()),
                 Section::make(__('agenda.clients.sections.items'))
+                    ->visible(fn (): bool => AgendaSetting::forPets())
                     ->description(__('agenda.clients.sections.items_help'))
                     ->components([
                         Repeater::make('items')
@@ -103,6 +105,7 @@ class ClientResource extends ModuleResource
                             ->components(static::itemFields()),
                     ]),
                 Section::make(__('agenda.clients.sections.sites'))
+                    ->visible(fn (): bool => AgendaSetting::forPets())
                     ->description(__('agenda.clients.sections.sites_help'))
                     ->collapsible()
                     ->collapsed()
@@ -132,7 +135,7 @@ class ClientResource extends ModuleResource
 
         return [
             TextInput::make('name')
-                ->label(__('agenda.fields.client_name'))
+                ->label(fn (): string => AgendaSetting::forPets() ? __('agenda.fields.client_name') : __('agenda.fields.client_name_plain'))
                 ->required()
                 ->maxLength(255),
             TextInput::make('phone')
@@ -236,7 +239,7 @@ class ClientResource extends ModuleResource
             ->defaultSort('name')
             ->columns([
                 TextColumn::make('name')
-                    ->label(__('agenda.fields.client_name'))
+                    ->label(fn (): string => AgendaSetting::forPets() ? __('agenda.fields.client_name') : __('agenda.fields.client_name_plain'))
                     ->weight('bold')
                     ->description(fn (Client $record): ?string => Country::formatPhone($record->phone))
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $query) => $query
@@ -245,6 +248,7 @@ class ClientResource extends ModuleResource
                         ->orWhereHas('items', fn (Builder $query) => $query->where('name', 'ilike', "%{$search}%")))),
                 TextColumn::make('items_list')
                     ->label(__('agenda.items.plural_title'))
+                    ->visible(fn (): bool => AgendaSetting::forPets())
                     ->state(fn (Client $record): string => $record->items->where('is_active', true)->map(fn (Item $item): string => $item->label())->implode(', '))
                     ->placeholder('—')
                     ->wrap(),
@@ -285,8 +289,9 @@ class ClientResource extends ModuleResource
                         TextEntry::make('notes')->label(__('field.fields.notes'))->placeholder('—')->columnSpanFull(),
                     ]),
                 Section::make(__('agenda.items.plural_title'))
+                    ->visible(fn (): bool => AgendaSetting::forPets())
                     ->components([
-                        RepeatableEntry::make('items')
+                        RepeatableEntry::make('items')->label(__('agenda.items.plural_title'))
                             ->hiddenLabel()
                             ->columns(['default' => 1, 'sm' => 4])
                             ->schema([

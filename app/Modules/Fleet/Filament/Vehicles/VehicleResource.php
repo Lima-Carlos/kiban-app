@@ -224,7 +224,7 @@ class VehicleResource extends ModuleResource
                 Section::make()
                     ->columnSpan(1)
                     ->components([
-                        ImageEntry::make('photo_path')
+                        ImageEntry::make('photo_path')->label(__('fleet.fields.photo'))
                             ->hiddenLabel()
                             ->disk('local')
                             ->visibility('private')

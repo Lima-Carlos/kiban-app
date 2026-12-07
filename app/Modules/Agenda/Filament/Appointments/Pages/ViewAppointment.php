@@ -62,8 +62,10 @@ class ViewAppointment extends ViewRecord
                         ->url(fn (Appointment $record): ?string => ClientResource::canView($record->client) ? ClientResource::getUrl('view', ['record' => $record->client]) : null)
                         ->color(fn (Appointment $record): ?string => $record->client->isFlagged() ? 'danger' : null)
                         ->helperText(fn (Appointment $record): ?string => $record->client->isFlagged() ? __('agenda.clients.flagged', ['count' => $record->client->noShows()]) : null),
-                    TextEntry::make('item')->label(__('agenda.fields.item'))->state(fn (Appointment $record): ?string => $record->item?->label())->placeholder('—'),
-                    TextEntry::make('item_notes')->label(__('agenda.fields.item_notes'))->state(fn (Appointment $record): ?string => $record->item?->notes)->color('danger')->placeholder('—'),
+                    TextEntry::make('item')->label(__('agenda.fields.item'))->state(fn (Appointment $record): ?string => $record->item?->label())->placeholder('—')
+                        ->visible(fn (): bool => AgendaSetting::forPets()),
+                    TextEntry::make('item_notes')->label(__('agenda.fields.item_notes'))->state(fn (Appointment $record): ?string => $record->item?->notes)->color('danger')->placeholder('—')
+                        ->visible(fn (): bool => AgendaSetting::forPets()),
                     TextEntry::make('services')->label(__('agenda.fields.services'))->listWithLineBreaks()
                         ->state(fn (Appointment $record): array => $record->lines->map(fn ($line): string => $line->name.' · '.AgendaFormat::money($line->price_cents))->all()),
                     TextEntry::make('price_cents')->label(__('agenda.fields.total'))

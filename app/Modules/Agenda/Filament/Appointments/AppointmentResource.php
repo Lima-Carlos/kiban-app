@@ -102,7 +102,7 @@ class AppointmentResource extends ModuleResource
         return $schema
             ->columns(1)
             ->components([
-                Section::make(__('agenda.appointments.sections.who'))
+                Section::make(fn (): string => AgendaSetting::forPets() ? __('agenda.appointments.sections.who') : __('agenda.fields.client'))
                     ->columns(['default' => 1, 'sm' => 2])
                     ->components([
                         Select::make('customer_id')
@@ -114,7 +114,7 @@ class AppointmentResource extends ModuleResource
                             ->live()
                             ->afterStateUpdated(fn (Set $set, ?string $state) => $set('item_id', Item::query()->active()->where('customer_id', $state)->orderBy('name')->value('id')))
                             ->createOptionForm([
-                                TextInput::make('name')->label(__('agenda.fields.client_name'))->required()->maxLength(255),
+                                TextInput::make('name')->label(fn (): string => AgendaSetting::forPets() ? __('agenda.fields.client_name') : __('agenda.fields.client_name_plain'))->required()->maxLength(255),
                                 TextInput::make('phone')->label(__('agenda.fields.phone'))->tel()->telRegex(CustomerResource::PHONE_PATTERN)->required()->maxLength(30),
                             ])
                             ->createOptionUsing(function (array $data): int {
@@ -126,6 +126,7 @@ class AppointmentResource extends ModuleResource
                             ->required(),
                         Select::make('item_id')
                             ->label(__('agenda.fields.item'))
+                            ->visible(fn (): bool => AgendaSetting::forPets())
                             ->options(fn (Get $get): array => Item::query()->active()->where('customer_id', $get('customer_id'))->orderBy('name')->get()->mapWithKeys(fn (Item $item): array => [$item->getKey() => $item->label()])->all())
                             ->default(fn (): ?int => request()->integer('cliente') ? Item::query()->active()->where('customer_id', request()->integer('cliente'))->orderBy('name')->value('id') : null)
                             ->live()
@@ -142,7 +143,7 @@ class AppointmentResource extends ModuleResource
                             ->helperText(__('agenda.helpers.size_when_no_item'))
                             ->options(ItemSize::options())
                             ->live()
-                            ->visible(fn (Get $get): bool => static::item($get) === null || static::item($get)->size === null),
+                            ->visible(fn (Get $get): bool => AgendaSetting::forPets() && (static::item($get) === null || static::item($get)->size === null)),
                     ]),
                 Section::make(__('agenda.appointments.sections.what'))
                     ->components([
@@ -193,6 +194,7 @@ class AppointmentResource extends ModuleResource
                             ->columnSpanFull(),
                     ]),
                 Section::make(__('agenda.appointments.sections.pickup'))
+                    ->visible(fn (): bool => AgendaSetting::forPets())
                     ->description(__('agenda.appointments.sections.pickup_help'))
                     ->columns(['default' => 1, 'sm' => 2])
                     ->collapsible()
@@ -233,7 +235,7 @@ class AppointmentResource extends ModuleResource
                     ->formatStateUsing(fn (Appointment $record): string => AgendaFormat::when($record->starts_at))
                     ->sortable(),
                 TextColumn::make('item.name')
-                    ->label(__('agenda.fields.item'))
+                    ->label(fn (): string => AgendaSetting::forPets() ? __('agenda.fields.item') : __('agenda.fields.client'))
                     ->state(fn (Appointment $record): string => $record->title())
                     ->description(fn (Appointment $record): ?string => $record->item ? $record->client?->name : null)
                     ->weight('bold')

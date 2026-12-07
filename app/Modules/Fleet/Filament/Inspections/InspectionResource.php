@@ -143,7 +143,7 @@ class InspectionResource extends ModuleResource
                     ]),
                 Section::make(__('fleet.inspections.items'))
                     ->components([
-                        RepeatableEntry::make('answers')
+                        RepeatableEntry::make('answers')->label(__('fleet.inspections.items'))
                             ->hiddenLabel()
                             ->columns(['default' => 1, 'md' => 3])
                             ->schema([

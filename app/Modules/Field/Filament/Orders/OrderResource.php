@@ -486,11 +486,11 @@ class OrderResource extends ModuleResource
                 Section::make(__('field.orders.sections.history'))
                     ->columnSpanFull()
                     ->components([
-                        RepeatableEntry::make('events')
+                        RepeatableEntry::make('events')->label(__('field.orders.sections.history'))
                             ->hiddenLabel()
                             ->contained(false)
                             ->components([
-                                TextEntry::make('type')
+                                TextEntry::make('type')->label(__('field.orders.sections.history'))
                                     ->hiddenLabel()
                                     ->state(fn (OrderEvent $record): string => static::eventText($record))
                                     ->helperText(fn (OrderEvent $record): string => $record->created_at->setTimezone(static::timezone())->translatedFormat(__('app.datetime_format')).($record->user ? ' · '.$record->user->name : '')),

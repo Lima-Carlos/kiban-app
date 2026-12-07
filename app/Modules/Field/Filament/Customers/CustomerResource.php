@@ -421,11 +421,11 @@ class CustomerResource extends ModuleResource
                     ]),
                 Section::make(__('field.customers.sections.sites'))
                     ->components([
-                        RepeatableEntry::make('sites')
+                        RepeatableEntry::make('sites')->label(__('field.customers.sections.sites'))
                             ->hiddenLabel()
                             ->columns(['default' => 1, 'sm' => 2])
                             ->components([
-                                TextEntry::make('label')
+                                TextEntry::make('label')->label(__('field.fields.site_label'))
                                     ->hiddenLabel()
                                     ->state(fn (Site $record): string => ($record->label ?: __('field.sites.default_label')).($record->is_main ? ' · '.__('field.fields.main_site') : ''))
                                     ->weight('bold')
@@ -452,7 +452,7 @@ class CustomerResource extends ModuleResource
                             ->state(__('field.customers.no_orders'))
                             ->color('gray')
                             ->visible(fn (Customer $record): bool => ! $record->orders()->exists()),
-                        RepeatableEntry::make('orders')
+                        RepeatableEntry::make('orders')->label(__('field.customers.sections.history'))
                             ->hiddenLabel()
                             ->contained(false)
                             ->visible(fn (Customer $record): bool => $record->orders()->exists())

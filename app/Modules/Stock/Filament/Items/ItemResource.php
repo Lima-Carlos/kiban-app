@@ -81,7 +81,7 @@ class ItemResource extends ModuleResource
             ->defaultSort('name')
             ->columns([
                 TextColumn::make('name')->label(__('stock.fields.name'))->weight('bold')->searchable()->description(fn (Item $record): ?string => $record->sku),
-                TextColumn::make('balances_sum_quantity')->label(__('stock.fields.total'))
+                TextColumn::make('balances_sum_quantity')->label(__('stock.fields.total'))->default(0)
                     ->formatStateUsing(fn ($state, Item $record): string => StockFormat::quantity((float) $state, $record->unit))
                     ->color(fn ($state, Item $record): ?string => $record->min_quantity > 0 && (float) $state < $record->min_quantity ? 'danger' : null),
                 TextColumn::make('min_quantity')->label(__('stock.fields.min_quantity'))->formatStateUsing(fn ($state, Item $record): string => StockFormat::quantity((float) $state, $record->unit)),

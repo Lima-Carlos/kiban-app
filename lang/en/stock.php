@@ -116,6 +116,7 @@ return [
         'customer' => 'Customer',
     ],
     'helpers' => [
+        'no_locations' => 'No place yet. Add the storeroom or the technician’s car in Stock → Places.',
         'unit_cost' => 'Optional. With the cost, the system calculates the item\'s average cost and the value kept in each place. From the invoice (XML), the cost comes by itself.',
         'min_quantity' => 'Below this, the item shows in "Attention" on the start page.',
         'serialized' => 'Each unit with its own serial number (equipment lent to customers).',

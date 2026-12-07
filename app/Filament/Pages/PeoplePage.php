@@ -113,7 +113,7 @@ class PeoplePage extends Page implements HasActions, HasSchemas, HasTable
 
         // Opened from another screen (e.g. "Add employee"): the form is already open.
         if (request()->boolean('add')) {
-            $this->mountAction('add');
+            $this->defaultAction = 'add';
         }
     }
 
@@ -260,6 +260,7 @@ class PeoplePage extends Page implements HasActions, HasSchemas, HasTable
                 Action::make('edit')
                     ->label(__('app.people.edit'))
                     ->icon(Heroicon::OutlinedPencilSquare)
+                    ->modalSubmitActionLabel(__('filament-actions::edit.single.modal.actions.save.label'))
                     ->link()
                     ->visible(fn (Person $record): bool => $record->is_active)
                     ->authorize(fn (): bool => static::canAccess() && $this->tenantCanWrite())

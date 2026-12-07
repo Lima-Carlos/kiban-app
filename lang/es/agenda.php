@@ -33,7 +33,7 @@ return [
 
     'fields' => [
         'active' => 'Activo', 'inactive' => 'inactivo', 'address' => 'Dirección', 'birth_date' => 'Nacimiento', 'breed' => 'Raza',
-        'cancel_reason' => 'Motivo (opcional)', 'client' => 'Cliente', 'client_name' => 'Nombre del cliente (dueño)', 'coat' => 'Pelaje',
+        'cancel_reason' => 'Motivo (opcional)', 'client' => 'Cliente', 'client_name' => 'Nombre del cliente (dueño)', 'client_name_plain' => 'Nombre del cliente', 'coat' => 'Pelaje',
         'color' => 'Color', 'commission' => 'Comisión', 'cpf' => 'Documento (opcional)', 'date' => 'Día', 'days' => 'días',
         'description' => 'Descripción', 'dropoff' => 'Llevar de vuelta', 'duration' => 'Tiempo', 'expires_on' => 'Vence el',
         'follows_time_clock' => 'Seguir el horario de Control Horario', 'from' => 'Desde', 'hours' => 'Horario', 'is_addon' => 'Adicional',

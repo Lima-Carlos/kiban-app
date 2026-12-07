@@ -452,11 +452,11 @@ class QuoteResource extends ModuleResource
                 Section::make(__('field.quotes.sections.items'))
                     ->columnSpan(['lg' => 2])
                     ->components([
-                        RepeatableEntry::make('items')
+                        RepeatableEntry::make('items')->label(__('field.quotes.sections.items'))
                             ->hiddenLabel()
                             ->columns(['default' => 2, 'sm' => 4])
                             ->components([
-                                TextEntry::make('description')->hiddenLabel()->weight('bold')->columnSpan(2),
+                                TextEntry::make('description')->label(__('field.fields.description'))->hiddenLabel()->weight('bold')->columnSpan(2),
                                 TextEntry::make('quantity')->hiddenLabel()
                                     ->state(fn (QuoteItem $record): string => FieldFormat::quantity($record->quantity, $record->unit).' × '.FieldFormat::money($record->unit_price_cents)),
                                 TextEntry::make('total_cents')->hiddenLabel()->formatStateUsing(fn (int $state): string => FieldFormat::money($state))->alignEnd(),

@@ -90,6 +90,9 @@ class ClaimResource extends ModuleResource
                     ->visible(fn (Get $get): bool => static::mileage($get('category_id'))),
                 TextInput::make('description')->label(__('expenses.fields.description'))->placeholder(__('expenses.helpers.description'))->required()->maxLength(255),
                 FileUpload::make('receipt_path')->label(__('expenses.fields.receipt'))->helperText(__('expenses.helpers.receipt'))
+                    // The category says if the photo is needed: the asterisk and the error stay on the field.
+                    ->required(fn (Get $get): bool => (bool) Category::query()->find($get('category_id'))?->receipt_required)
+                    ->validationMessages(['required' => __('expenses.errors.receipt')])
                     ->disk('local')->visibility('private')
                     ->directory(fn (): string => 'tenants/'.app(TenantContext::class)->get()->getKey().'/expenses')
                     ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic'])
