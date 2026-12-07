@@ -31,4 +31,15 @@ class VanityHostTest extends TestCase
         $this->assertStringStartsWith(rtrim((string) config('kiban.core.url'), '/').'/oauth/authorize?', $usual);
         $this->assertSame([], array_diff_key(Vanity::hosts(), ['braz.exemplo.test' => true]));
     }
+
+    public function test_the_scripts_come_from_the_neutral_address(): void
+    {
+        // The browser blocks scripts loaded later (the search of a select) from another address: on the neutral
+        // address every file comes from it. The origin is chosen when the app starts, so this re-registers it.
+        config(['kiban.vanity_hosts' => 'braz.exemplo.test=https://conta-braz.exemplo.test']);
+        $this->app->instance('request', \Illuminate\Http\Request::create('https://braz.exemplo.test/braz-eletrica'));
+        (new \App\Providers\AppServiceProvider($this->app))->register();
+
+        $this->assertStringStartsWith('https://braz.exemplo.test/js/', asset('js/app.js'));
+    }
 }

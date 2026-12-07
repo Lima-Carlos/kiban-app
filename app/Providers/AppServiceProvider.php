@@ -31,7 +31,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Single address (app.../<company>/...): files (images, styles, scripts) are the same for every company,
         // at the root of the app, never under a company's path (set here, before the panel builds its logo).
-        URL::useAssetOrigin((string) config('app.url'));
+        // On a company's neutral address the files come from that same address: the scripts loaded later (the
+        // search of a select, the date picker...) are blocked by the browser when they come from another address.
+        URL::useAssetOrigin(\App\Support\Vanity::appUrl());
 
         // One current company and one copy of each service per request.
         $this->app->scoped(TenantContext::class);
