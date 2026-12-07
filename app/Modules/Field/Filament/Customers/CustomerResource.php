@@ -192,6 +192,42 @@ class CustomerResource extends ModuleResource
                     ->default(fn (Get $get): bool => collect((array) $get('../../sites'))->doesntContain(fn ($site): bool => (bool) ($site['is_main'] ?? false)))
                     ->inline(false)
                     ->columnSpan(['sm' => 2]),
+                // Type the street (and the city) and pick the address: the fields and the point on the map are
+                // filled by themselves, nobody needs to take the location (07/12/2026, electrician customer).
+                Select::make('address_search')
+                    ->label(__('field.sites.search_address'))
+                    ->placeholder(__('field.sites.search_address_placeholder'))
+                    ->helperText(__('field.sites.search_address_help'))
+                    ->searchable()
+                    ->searchDebounce(500)
+                    ->searchingMessage(__('field.sites.searching_address'))
+                    ->noSearchResultsMessage(__('field.sites.no_address_found'))
+                    ->getSearchResultsUsing(function (string $search): array {
+                        $found = app(AddressLocator::class)->suggest($search);
+                        foreach ($found as $label => $address) {
+                            cache()->put('address-suggestion:'.sha1($label), $address, now()->addMinutes(30));
+                        }
+
+                        return array_combine(array_keys($found), array_keys($found));
+                    })
+                    ->getOptionLabelUsing(fn ($value): ?string => $value)
+                    ->live()
+                    ->afterStateUpdated(function (?string $state, Set $set): void {
+                        $address = $state !== null ? cache()->get('address-suggestion:'.sha1($state)) : null;
+
+                        if (! is_array($address)) {
+                            return;
+                        }
+
+                        foreach ($address as $field => $value) {
+                            if (filled($value)) {
+                                $set($field, (string) $value);
+                            }
+                        }
+                    })
+                    ->dehydrated(false)
+                    ->visible(fn (): bool => app(AddressLocator::class)->enabled())
+                    ->columnSpanFull(),
                 TextInput::make('postal_code')
                     ->label($brazil ? __('field.fields.cep') : __('field.fields.postal_code'))
                     ->maxLength(20)

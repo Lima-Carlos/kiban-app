@@ -20,6 +20,8 @@ class AddressLocator
 
     public const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 
+    public const PHOTON = 'https://photon.komoot.io/api/';
+
     /**
      * @return array{street: ?string, district: ?string, city: ?string, state: ?string}|null
      */
@@ -47,6 +49,82 @@ class AddressLocator
             'city' => $response->json('localidade') ?: null,
             'state' => $response->json('uf') ?: null,
         ];
+    }
+
+    /**
+     * Addresses that match what the person is typing ("rua sete de setembro tres pontas"), for the address search
+     * of the form (Photon, made for search-as-you-type on the OpenStreetMap data). Each one comes with the point
+     * on the map. Without internet or with the service down: no suggestions, the fields are typed as before.
+     *
+     * @return array<string, array{street: ?string, number: ?string, district: ?string, city: ?string, state: ?string, postal_code: ?string, latitude: float, longitude: float}>
+     */
+    public function suggest(string $search): array
+    {
+        $search = trim($search);
+
+        if (! $this->enabled() || mb_strlen($search) < 4) {
+            return [];
+        }
+
+        $country = strtoupper(Country::current());
+
+        try {
+            $response = Http::timeout(6)
+                ->withHeaders(['User-Agent' => 'KibanCampo/1.0 ('.config('kiban.field.locator_contact').')'])
+                ->acceptJson()
+                ->get(self::PHOTON, ['q' => $search, 'limit' => 10]);
+        } catch (ConnectionException) {
+            return [];
+        }
+
+        if (! $response->ok()) {
+            return [];
+        }
+
+        $found = [];
+
+        foreach ((array) $response->json('features') as $feature) {
+            $properties = (array) ($feature['properties'] ?? []);
+            [$longitude, $latitude] = array_pad((array) ($feature['geometry']['coordinates'] ?? []), 2, null);
+
+            if ($latitude === null || strtoupper((string) ($properties['countrycode'] ?? '')) !== $country) {
+                continue;
+            }
+
+            $street = $properties['street'] ?? (($properties['osm_key'] ?? null) === 'highway' ? ($properties['name'] ?? null) : null);
+
+            if ($street === null) {
+                continue;
+            }
+
+            $address = [
+                'street' => $street,
+                'number' => $properties['housenumber'] ?? null,
+                'district' => $properties['district'] ?? $properties['locality'] ?? null,
+                'city' => $properties['city'] ?? $properties['county'] ?? null,
+                'state' => $this->stateCode($properties['state'] ?? null, $country),
+                'postal_code' => $properties['postcode'] ?? null,
+                'latitude' => round((float) $latitude, 6),
+                'longitude' => round((float) $longitude, 6),
+            ];
+
+            $label = collect([trim($address['street'].' '.($address['number'] ?? '')), $address['district'], collect([$address['city'], $address['state']])->filter()->implode(' - ')])->filter()->implode(', ');
+            $found[$label] ??= $address;
+        }
+
+        return array_slice($found, 0, 6, true);
+    }
+
+    /** "Minas Gerais" → "MG" in Brazil (the form keeps the short state); other countries keep the name. */
+    protected function stateCode(?string $state, string $country): ?string
+    {
+        if ($state === null || $country !== 'BR') {
+            return $state;
+        }
+
+        $states = ['Acre' => 'AC', 'Alagoas' => 'AL', 'Amapá' => 'AP', 'Amazonas' => 'AM', 'Bahia' => 'BA', 'Ceará' => 'CE', 'Distrito Federal' => 'DF', 'Espírito Santo' => 'ES', 'Goiás' => 'GO', 'Maranhão' => 'MA', 'Mato Grosso' => 'MT', 'Mato Grosso do Sul' => 'MS', 'Minas Gerais' => 'MG', 'Pará' => 'PA', 'Paraíba' => 'PB', 'Paraná' => 'PR', 'Pernambuco' => 'PE', 'Piauí' => 'PI', 'Rio de Janeiro' => 'RJ', 'Rio Grande do Norte' => 'RN', 'Rio Grande do Sul' => 'RS', 'Rondônia' => 'RO', 'Roraima' => 'RR', 'Santa Catarina' => 'SC', 'São Paulo' => 'SP', 'Sergipe' => 'SE', 'Tocantins' => 'TO'];
+
+        return $states[$state] ?? $state;
     }
 
     public function enabled(): bool

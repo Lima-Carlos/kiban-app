@@ -281,4 +281,23 @@ class FieldOrdersTest extends TestCase
         // The plan's limit still counts only the technicians.
         $this->assertCount(1, app(\App\Modules\Field\Services\FieldAccess::class)->technicians(onlyTechnicians: true));
     }
+
+    public function test_do_it_now_when_already_at_the_place(): void
+    {
+        $order = app(WorkOrderService::class)->open(['customer_id' => $this->customer->getKey(), 'service_type_id' => $this->install->getKey()], $this->owner);
+
+        // A manager who does not do services does not see it.
+        Livewire::test(ViewOrder::class, ['record' => $order->getKey()])->assertActionHidden('doNow');
+
+        FieldSetting::current()->update(['managers_attend' => true]);
+        Livewire::test(ViewOrder::class, ['record' => $order->getKey()])
+            ->assertActionVisible('doNow')
+            ->callAction('doNow')
+            ->assertRedirect(\App\Modules\Field\Filament\ExecuteOrderPage::getUrl(['order' => $order->getKey()]));
+
+        $order->refresh();
+        $this->assertSame($this->owner->getKey(), $order->technician_id);
+        $this->assertNotNull($order->scheduled_at);
+        $this->get(\App\Modules\Field\Filament\ExecuteOrderPage::getUrl(['order' => $order->getKey()]))->assertOk();
+    }
 }

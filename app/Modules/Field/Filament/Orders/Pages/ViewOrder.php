@@ -74,7 +74,33 @@ class ViewOrder extends ViewRecord
         $report = app(OrderReport::class);
         $done = fn (): bool => $this->getRecord()->status === OrderStatus::Done;
 
+        // Whoever does services (technician, or the manager in a small company) and is already at the place: the
+        // order goes on their agenda now and opens the execution (checklist, conclude, the customer signs).
+        $doNow = fn (): bool => $editable()
+            && auth()->user() instanceof User
+            && app(\App\Modules\Field\Services\FieldAccess::class)->isTechnician(auth()->user())
+            && in_array($this->getRecord()->technician_id, [null, auth()->id()], true);
+
         return [
+            Action::make('doNow')
+                ->label(__('field.orders.do_now'))
+                ->icon(Heroicon::OutlinedWrenchScrewdriver)
+                ->visible($doNow)
+                ->action(function () use ($service): void {
+                    $order = $this->getRecord();
+
+                    try {
+                        if ($order->technician_id !== auth()->id() || $order->scheduled_at === null) {
+                            $service->schedule($order, auth()->user(), now(), null, auth()->user());
+                        }
+                    } catch (FieldException $exception) {
+                        Notification::make()->danger()->title($exception->getMessage())->send();
+
+                        return;
+                    }
+
+                    $this->redirect(\App\Modules\Field\Filament\ExecuteOrderPage::getUrl(['order' => $order->getKey()]));
+                }),
             // The report of a done order: to the customer by WhatsApp, or the PDF.
             Action::make('reportWhatsapp')
                 ->label(__('field.report.send_whatsapp'))
