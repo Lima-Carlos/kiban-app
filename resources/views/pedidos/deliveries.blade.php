@@ -7,7 +7,7 @@
     $runs = $this->runs();
     $row = 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(127,127,127,.2);flex-wrap:wrap';
     $chip = 'border-radius:999px;padding:6px 12px;border:1px solid rgba(127,127,127,.35);cursor:pointer;font-size:14px;background:transparent;color:inherit';
-    $chipOn = 'border-radius:999px;padding:6px 12px;border:1px solid #044299;cursor:pointer;font-size:14px;background:#044299;color:#fff';
+    $chipOn = 'border-radius:999px;padding:6px 12px;border:1px solid var(--primary-600);cursor:pointer;font-size:14px;background:var(--primary-600);color:#fff';
 @endphp
 <x-filament-panels::page>
     <div wire:poll.30s></div>

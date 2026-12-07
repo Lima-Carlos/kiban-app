@@ -267,7 +267,9 @@ class OrderResource extends ModuleResource
                 // An expired safety training (NR-10, NR-35...) is shown, but never blocks the schedule.
                 ->live()
                 // The same for the PPE the type of service needs (People → PPE and tools): a warning only.
+                // The help text shares this place, so "nobody to schedule" is said here too (else it never shows).
                 ->belowContent(fn (Get $get): array => collect([
+                    static::technicianOptions() === [] ? __('field.helpers.no_technicians') : null,
                     static::technicianWarning($get('technician_id')),
                     app(FieldEpi::class)->warning($get('technician_id'), $order?->service_type_id ?? $get('service_type_id')),
                 ])->filter()->map(fn (string $warning): Text => Text::make($warning)->color('danger')->icon(Heroicon::OutlinedExclamationTriangle))->values()->all())

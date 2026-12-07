@@ -224,7 +224,7 @@
                 {{-- What happened to the last punch: sent (with the receipt) or kept on the phone. --}}
                 <div x-show="message" x-cloak data-queue="message" x-bind:style="'font-size:14px;padding:10px 12px;border-radius:10px;' + (receipt ? 'background:rgba(22,163,74,.12);color:#166534' : 'background:rgba(245,158,11,.15);color:#92400e')">
                     <span x-text="message"></span>
-                    <a x-show="receipt" x-bind:href="receipt" target="_blank" style="color:#044299;margin-left:6px;white-space:nowrap">{{ __('timeclock.receipt.open') }}</a>
+                    <a x-show="receipt" x-bind:href="receipt" target="_blank" style="color:var(--primary-600);margin-left:6px;white-space:nowrap">{{ __('timeclock.receipt.open') }}</a>
                 </div>
 
                 <template x-for="problem in problems">
@@ -274,7 +274,7 @@
                         @foreach ((array) $punch->flags as $flag)
                             <x-filament::badge color="warning" size="sm">{{ __('timeclock.punches.flags.'.$flag) }}</x-filament::badge>
                         @endforeach
-                        <a href="{{ $this->receiptUrl($punch) }}" target="_blank" style="color:#044299;font-size:13px">{{ __('timeclock.receipt.short') }}</a>
+                        <a href="{{ $this->receiptUrl($punch) }}" target="_blank" style="color:var(--primary-600);font-size:13px">{{ __('timeclock.receipt.short') }}</a>
                     </span>
                 </div>
             @empty
@@ -289,7 +289,7 @@
             <div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.15);font-size:14px">
                 <span>{{ ucfirst($punch->localTime()->translatedFormat(__('timeclock.holidays.day_month_weekday_format'))) }} · <strong>{{ $punch->localTime()->format('H:i') }}</strong></span>
                 @if ($punch->nsr !== null)
-                    <a href="{{ $this->receiptUrl($punch) }}" target="_blank" style="color:#044299">{{ __('timeclock.receipt.short') }} #{{ $punch->nsr }}</a>
+                    <a href="{{ $this->receiptUrl($punch) }}" target="_blank" style="color:var(--primary-600)">{{ __('timeclock.receipt.short') }} #{{ $punch->nsr }}</a>
                 @else
                     <span style="opacity:.7">{{ __('timeclock.punches.sources.clock') }}</span>
                 @endif

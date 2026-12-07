@@ -2,7 +2,7 @@
     $order = $this->record();
     $payload = $this->payload();
     $directions = \App\Modules\Field\Filament\MyOrdersPage::directionsUrl($order);
-    $box = 'border-radius:12px;padding:12px 14px;border:1px solid rgba(127,127,127,.25);background:var(--color-white, #fff)';
+    $box = 'border-radius:12px;padding:12px 14px;border:1px solid rgba(127,127,127,.25);background:rgba(127,127,127,.06)';
 @endphp
 
 <x-filament-panels::page>
@@ -322,9 +322,11 @@
             },
             finish() {
                 const missing = this.localMissing();
-                if (missing.length) { this.problem = this.texts.missing.replace(':items', missing.join(', ')); return; }
+                if (missing.length) { this.problem = this.texts.missing.replace(':items', missing.join(', ')); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
                 this.problem = null;
                 this.queue('finish').then(() => {
+                    // The "done" box is on top of the page: on the phone the person is at the bottom, by the button.
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                     // Last service of the day while still clocked in: offer to clock out.
                     if (this.order.clock?.last && this.clockedIn()) { this.askClockOut = true; }
                 });
@@ -338,7 +340,7 @@
             <span x-show="pending.length > 0" style="color:#b45309">⏳ <span x-text="texts.pending.replace(':count', pending.length)"></span></span>
             <span x-show="pending.length === 0" style="color:#15803d">✓ <span x-text="texts.all_sent"></span></span>
         </div>
-        <div x-show="problem" x-cloak style="font-size:14px;padding:10px 12px;border-radius:10px;background:rgba(220,38,38,.1);color:#991b1b" x-text="problem"></div>
+        <div x-show="problem" x-cloak style="font-size:14px;padding:10px 12px;border-radius:10px;background:rgba(220,38,38,.1);color:#dc2626" x-text="problem"></div>
         <div x-show="signIn" x-cloak style="font-size:13px;padding:10px 12px;border-radius:10px;background:rgba(220,38,38,.1);color:#991b1b" x-text="texts.sign_in"></div>
 
         {{-- Campo + Ponto: a reminder with a link; the punch itself is done by the employee on the time clock. --}}
@@ -478,7 +480,7 @@
                         <div style="display:flex;gap:8px">
                             <template x-for="option in ['yes','no']">
                                 <button type="button" :disabled="order.closed" x-on:click="answer(item.key, option)" x-text="texts[option]"
-                                    :style="'flex:1;padding:10px;border-radius:8px;border:1px solid #d1d5db;font-weight:600;' + (order.answers[item.key] === option ? 'background:#044299;color:#fff;border-color:#044299' : 'background:#fff;color:#39383A')"></button>
+                                    :style="'flex:1;padding:10px;border-radius:8px;border:1px solid #d1d5db;font-weight:600;' + (order.answers[item.key] === option ? 'background:var(--primary-600);color:#fff;border-color:var(--primary-600)' : 'background:transparent;color:inherit')"></button>
                             </template>
                         </div>
                     </template>

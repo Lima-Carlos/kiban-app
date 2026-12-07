@@ -19,7 +19,7 @@ class TenantResolver
      * names too).
      */
     public const RESERVED = [
-        'entrar', 'auth', 'idioma', 'manifest.webmanifest', 'sw.js', 'livewire', 'storage', 'css', 'js', 'fonts',
+        'entrar', 'auth', 'idioma', 'manifest.webmanifest', 'manifest-icon.png', 'sw.js', 'livewire', 'storage', 'css', 'js', 'fonts',
         'images', 'build', 'filament', 'vendor', 'favicon.ico', 'robots.txt', 'up', 'api',
     ];
 

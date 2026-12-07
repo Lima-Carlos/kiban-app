@@ -133,3 +133,4 @@ Route::get('/idioma/{locale}', LocaleController::class)->name('locale.switch');
 
 // Installable app (icon on the phone home screen).
 Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest');
+Route::get('/manifest-icon.png', [ManifestController::class, 'icon'])->name('manifest.icon');

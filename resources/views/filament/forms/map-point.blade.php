@@ -42,7 +42,7 @@
         {{ __('app.map.use_my_location') }}
     </x-filament::button>
 
-    <a x-show="latitude && longitude" x-bind:href="mapUrl" target="_blank" rel="noopener" style="color:#044299;text-decoration:underline;font-size:14px">
+    <a x-show="latitude && longitude" x-bind:href="mapUrl" target="_blank" rel="noopener" style="color:var(--primary-600);text-decoration:underline;font-size:14px">
         {{ __('app.map.see_on_map') }}
     </a>
 

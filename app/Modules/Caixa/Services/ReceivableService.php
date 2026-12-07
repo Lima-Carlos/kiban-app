@@ -217,7 +217,7 @@ class ReceivableService
 
         return $this->create([
             'customer_id' => $quote->customer_id,
-            'description' => Str::limit($quote->label().($items !== '' ? ' · '.$items : ''), 250),
+            'description' => Str::limit($quote->label().(filled($quote->title) ? ' · '.$quote->title : ($items !== '' ? ' · '.$items : '')), 250),
             'total_cents' => $quote->total_cents,
             'payment_method' => $quote->payment_method,
             'down_payment_cents' => $quote->down_payment_cents,

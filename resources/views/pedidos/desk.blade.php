@@ -13,7 +13,7 @@
     $input = 'width:100%;border-radius:8px;border:1px solid rgba(127,127,127,.35);padding:8px 10px;background:transparent;color:inherit';
     $label = 'display:block;font-size:13px;font-weight:600;margin:0 0 4px';
     $chip = 'border-radius:999px;padding:6px 12px;border:1px solid rgba(127,127,127,.35);cursor:pointer;font-size:14px;background:transparent;color:inherit';
-    $chipOn = 'border-radius:999px;padding:6px 12px;border:1px solid #044299;cursor:pointer;font-size:14px;background:#044299;color:#fff';
+    $chipOn = 'border-radius:999px;padding:6px 12px;border:1px solid var(--primary-600);cursor:pointer;font-size:14px;background:var(--primary-600);color:#fff';
 @endphp
 <x-filament-panels::page>
     @if ($blocked)

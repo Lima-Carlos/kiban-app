@@ -114,6 +114,20 @@ class WorkOrder extends Model
     }
 
     /**
+     * @return BelongsTo<Quote, $this>
+     */
+    public function quote(): BelongsTo
+    {
+        return $this->belongsTo(Quote::class);
+    }
+
+    /** What the job is: the title of the quote it came from ("Troca do quadro de energia"), or the type of service. */
+    public function title(): string
+    {
+        return filled($this->quote?->title) ? (string) $this->quote->title : (string) $this->serviceType?->name;
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function technician(): BelongsTo

@@ -9,13 +9,13 @@
     @php($youtube = $connection->youtubeUrl())
     <div x-data="{ open: false }" style="flex:1 1 100%;width:100%">
         <button type="button" data-connection-play x-on:click="open = true" aria-label="{{ __('connections.video.play', ['title' => $connection->title()]) }}"
-                style="position:relative;display:block;width:100%;height:150px;padding:0;border:0;border-radius:8px;overflow:hidden;cursor:pointer;background:linear-gradient(135deg,#044299,#39383A) @if ($video['poster']) url('{{ $video['poster'] }}') center/cover @endif">
+                style="position:relative;display:block;width:100%;height:150px;padding:0;border:0;border-radius:8px;overflow:hidden;cursor:pointer;background:linear-gradient(135deg,var(--primary-600),#39383A) @if ($video['poster']) url('{{ $video['poster'] }}') center/cover @endif">
             @if ($seal)
                 <span style="position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:3px 10px;border-radius:999px;background:rgba(15,23,42,.78);color:#fff;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $seal }}</span>
             @endif
             <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
                 <span style="width:52px;height:52px;border-radius:999px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3)">
-                    <x-filament::icon icon="heroicon-s-play" style="width:26px;height:26px;color:#044299;margin-left:3px" />
+                    <x-filament::icon icon="heroicon-s-play" style="width:26px;height:26px;color:var(--primary-600);margin-left:3px" />
                 </span>
             </span>
         </button>
@@ -45,5 +45,5 @@
         </template>
     </div>
 @else
-    <x-filament::icon :icon="$connection->icon" data-connections-icon style="width:22px;height:22px;flex:none;color:{{ $color ?? '#044299' }};margin-top:2px" />
+    <x-filament::icon :icon="$connection->icon" data-connections-icon style="width:22px;height:22px;flex:none;color:{{ $color ?? 'var(--primary-600)' }};margin-top:2px" />
 @endif

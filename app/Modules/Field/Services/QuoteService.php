@@ -189,7 +189,8 @@ class QuoteService
             'origin' => WorkOrder::QUOTE,
         ], $by);
 
-        $order->forceFill(['quote_id' => $quote->getKey()])->save();
+        // The order is worth what the customer approved (the dashboard's "done orders" value comes from here).
+        $order->forceFill(['quote_id' => $quote->getKey(), 'price_cents' => $quote->total_cents])->save();
         $quote->forceFill(['order_id' => $order->getKey()])->save();
 
         return $order;
@@ -360,7 +361,7 @@ class QuoteService
             titleKey: $title,
             titleParams: ['quote' => $quote->label(), 'customer' => $quote->customer->displayName()],
             bodyKey: $body,
-            bodyParams: ['order' => $quote->order?->label() ?? '', 'reason' => $quote->decline_reason ?? '—'],
+            bodyParams: ['order' => $quote->order()->first()?->label() ?? '', 'reason' => $quote->decline_reason ?? '—'],
             url: Notice::path(QuoteResource::getUrl('view', ['record' => $quote])),
             icon: $icon,
             color: $color,

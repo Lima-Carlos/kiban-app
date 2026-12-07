@@ -6,7 +6,7 @@
         @foreach ($plan as $index => $step)
             @php($changed = ! $step['order']->scheduled_at->eq($step['at']))
             <li style="display:flex;gap:10px;align-items:flex-start;font-size:14px">
-                <span style="flex:none;width:24px;height:24px;border-radius:999px;background:#044299;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ $index + 1 }}</span>
+                <span style="flex:none;width:24px;height:24px;border-radius:999px;background:var(--primary-600);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ $index + 1 }}</span>
                 <div style="min-width:0">
                     <div>
                         <strong>{{ $step['at']->setTimezone($timezone)->format('H:i') }}</strong>

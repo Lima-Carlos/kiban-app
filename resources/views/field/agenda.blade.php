@@ -5,7 +5,7 @@
         $unscheduled = $this->getUnscheduled();
         $pins = $this->pins($columns);
         $timezone = $resource::timezone();
-        $card = 'display:block;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.25);text-decoration:none;color:inherit;margin-bottom:8px;background:var(--color-white, #fff)';
+        $card = 'display:block;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.25);text-decoration:none;color:inherit;margin-bottom:8px;background:rgba(127,127,127,.06)';
     @endphp
 
     {{-- The day: previous, today, next. --}}

@@ -145,6 +145,16 @@ class CompanyBrand
         $company = (string) $this->tenants->current()?->name;
 
         return strtr($text, [
+            // Sentences that only make sense with Kiban as a third party: dropped, or said without it.
+            ' Ela não muda o visual do sistema por dentro (menus e telas): isso continua com a marca Kiban Core.' => '',
+            ' It does not change how the system looks inside (menus and screens): that stays with the Kiban Core brand.' => '',
+            ' No cambia el aspecto interno del sistema (menús y pantallas): eso sigue con la marca Kiban Core.' => '',
+            'O dinheiro cai direto na sua conta: a Kiban não passa por ele.' => 'O dinheiro cai direto na sua conta.',
+            'The money goes straight to your account: Kiban does not handle it.' => 'The money goes straight to your account.',
+            'El dinero va directo a tu cuenta: Kiban no pasa por él.' => 'El dinero va directo a tu cuenta.',
+            'Todos da empresa nos sistemas da Kiban.' => 'Todos da empresa.',
+            'Everyone of the company in the Kiban systems.' => 'Everyone of the company.',
+            'Todos los de la empresa en los sistemas de Kiban.' => 'Todos los de la empresa.',
             'Minha conta Kiban' => __('app.white_label.account'),
             'My Kiban account' => __('app.white_label.account'),
             'Mi cuenta Kiban' => __('app.white_label.account'),

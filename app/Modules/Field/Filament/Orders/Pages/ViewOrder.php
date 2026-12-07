@@ -32,7 +32,7 @@ class ViewOrder extends ViewRecord
         /** @var WorkOrder $order */
         $order = $this->getRecord();
 
-        return $order->label().' · '.$order->serviceType->name;
+        return $order->label().' · '.$order->title();
     }
 
     /** A clash on the technician's agenda is only a warning (the service desk may squeeze a quick job in). */
@@ -122,6 +122,7 @@ class ViewOrder extends ViewRecord
             Action::make('schedule')
                 ->label(fn (): string => $this->getRecord()->scheduled_at ? __('field.orders.reschedule') : __('field.orders.schedule'))
                 ->icon(Heroicon::OutlinedCalendarDays)
+                ->modalSubmitActionLabel(fn (): string => $this->getRecord()->scheduled_at ? __('field.orders.reschedule') : __('field.orders.schedule'))
                 ->visible($editable)
                 ->fillForm(fn (): array => [
                     'technician_id' => $this->getRecord()->technician_id,
