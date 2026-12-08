@@ -119,8 +119,32 @@ class QuoteResource extends ModuleResource
                     ]),
                 Section::make(__('field.quotes.sections.items'))
                     ->components([
+                        // One fixed place for the registered services and materials (08/12/2026, owner): picking one
+                        // adds it as a new line (or fills the empty line), instead of a catalog field inside every line.
+                        Select::make('add_from_catalog')
+                            ->label(__('field.quotes.add_from_catalog'))
+                            ->placeholder(__('field.helpers.add_from_catalog'))
+                            ->options(fn (): array => static::catalogOptions())
+                            ->visible(fn (): bool => ServiceType::query()->active()->exists() || Material::query()->active()->exists())
+                            ->searchable()
+                            ->dehydrated(false)
+                            ->live()
+                            ->afterStateUpdated(function (Get $get, Set $set, ?string $state): void {
+                                $line = static::catalogLine($state);
+
+                                if ($line === null) {
+                                    return;
+                                }
+
+                                $items = (array) $get('items');
+                                $empty = collect($items)->search(fn ($item): bool => is_array($item) && blank($item['description'] ?? null));
+                                $items[$empty !== false ? $empty : (string) \Illuminate\Support\Str::uuid()] = $line;
+
+                                $set('items', $items);
+                                $set('add_from_catalog', null);
+                            }),
                         // Compact on the phone (05/12/2026, owner): the item on one line, then quantity, unit and price
-                        // side by side; the catalog only when the company has one; a clear "+ Add item" button.
+                        // side by side; a clear "+ Add item" button.
                         Repeater::make('items')
                             ->hiddenLabel()
                             ->addActionLabel(__('field.quotes.add_item'))
@@ -133,23 +157,12 @@ class QuoteResource extends ModuleResource
                                 Hidden::make('service_type_id'),
                                 Hidden::make('material_id'),
                                 Grid::make(['default' => 2, 'sm' => 12])->components([
-                                    // Optional: picking a registered service or material fills the line.
-                                    Select::make('catalog')
-                                        ->label(__('field.fields.from_catalog'))
-                                        ->placeholder(__('field.helpers.from_catalog'))
-                                        ->options(fn (): array => static::catalogOptions())
-                                        ->visible(fn (): bool => ServiceType::query()->active()->exists() || Material::query()->active()->exists())
-                                        ->searchable()
-                                        ->dehydrated(false)
-                                        ->live()
-                                        ->afterStateUpdated(fn (Set $set, ?string $state) => static::fillFromCatalog($set, $state))
-                                        ->columnSpan(['default' => 2, 'sm' => 12]),
                                     TextInput::make('description')
                                         ->label(__('field.fields.item_name'))
                                         ->placeholder(__('field.helpers.item_name'))
                                         ->required()
                                         ->maxLength(255)
-                                        ->columnSpan(['default' => 2, 'sm' => 6]),
+                                        ->columnSpan(['default' => 2, 'sm' => 5]),
                                     TextInput::make('quantity')
                                         ->label(__('field.fields.quantity_short'))
                                         ->numeric()
@@ -171,7 +184,7 @@ class QuoteResource extends ModuleResource
                                         ->label(__('field.fields.price_short'))
                                         ->required()
                                         ->live(onBlur: true)
-                                        ->columnSpan(['default' => 2, 'sm' => 2]),
+                                        ->columnSpan(['default' => 2, 'sm' => 3]),
                                 ]),
                             ]),
                         FieldFields::price('discount_cents')
@@ -367,7 +380,12 @@ class QuoteResource extends ModuleResource
     }
 
     /** Choosing from the catalog fills the line (the person may still change it). */
-    public static function fillFromCatalog(Set $set, ?string $choice): void
+    /**
+     * A quote line from a registered service ("s:1") or material ("m:2"), or null.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function catalogLine(?string $choice): ?array
     {
         [$kind, $id] = array_pad(explode(':', (string) $choice, 2), 2, null);
         $record = match ($kind) {
@@ -377,14 +395,17 @@ class QuoteResource extends ModuleResource
         };
 
         if ($record === null) {
-            return;
+            return null;
         }
 
-        $set('service_type_id', $record instanceof ServiceType ? $record->getKey() : null);
-        $set('material_id', $record instanceof Material ? $record->getKey() : null);
-        $set('description', $record->name);
-        $set('unit', $record instanceof Material ? $record->unit : 'un');
-        $set('unit_price_cents', $record->price_cents === null ? null : number_format($record->price_cents / 100, 2, '.', ''));
+        return [
+            'service_type_id' => $record instanceof ServiceType ? $record->getKey() : null,
+            'material_id' => $record instanceof Material ? $record->getKey() : null,
+            'description' => $record->name,
+            'quantity' => 1,
+            'unit' => $record instanceof Material ? $record->unit : 'un',
+            'unit_price_cents' => $record->price_cents === null ? null : number_format($record->price_cents / 100, 2, '.', ''),
+        ];
     }
 
     /**

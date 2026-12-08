@@ -195,4 +195,18 @@ class FieldQuotesTest extends TestCase
         $this->get($other->url('/orcamento/'.$quote->token))->assertNotFound();
         $this->get($this->company->url('/orcamento/'.str_repeat('a', 48)))->assertNotFound();
     }
+
+    public function test_one_fixed_field_adds_registered_items(): void
+    {
+        $form = Livewire::test(CreateQuote::class)
+            ->fillForm(['customer_id' => $this->customer->getKey()])
+            // The first pick fills the empty line, the next one adds a line.
+            ->fillForm(['add_from_catalog' => 's:'.$this->install->getKey()])
+            ->fillForm(['add_from_catalog' => 'm:'.$this->router->getKey()]);
+
+        $items = array_values($form->get('data.items'));
+        $this->assertSame(['Instalação', 'Roteador Wi-Fi'], array_column($items, 'description'));
+        $this->assertSame($this->router->getKey(), $items[1]['material_id']);
+        $this->assertNull($form->get('data.add_from_catalog'));
+    }
 }
