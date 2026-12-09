@@ -9,6 +9,7 @@ return [
     'labels' => ['help' => '{0} No labels.|{1} 1 label. Use A4 sticker sheets (3 × 7, 63.5 × 38.1 mm). Each QR opens the card in the system (sign-in required).|[2,*] :count labels. Use A4 sticker sheets (3 × 7, 63.5 × 38.1 mm). Each QR opens the card in the system (sign-in required).', 'print' => 'Print', 'empty' => 'Nothing to print.'],
     'menu' => [
         'account' => 'My Kiban account',
+        'change_password' => 'Change my password',
         'privacy' => 'Privacy',
         'company' => 'Company',
         'systems' => 'Systems',

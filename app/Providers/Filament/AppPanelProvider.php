@@ -97,6 +97,13 @@ class AppPanelProvider extends PanelProvider
                     ->visible(fn (): bool => ! app(CompanyBrand::class)->whiteLabel())
                     ->url(fn (): string => config('kiban.core.url').'/conta')
                     ->openUrlInNewTab(),
+                // White label: the person changes their own password at the company's neutral login address.
+                Action::make('change_password')
+                    ->label(fn (): string => __('app.menu.change_password'))
+                    ->icon(Heroicon::OutlinedKey)
+                    ->visible(fn (): bool => app(CompanyBrand::class)->whiteLabel())
+                    ->url(fn (): string => \App\Support\Vanity::coreUrl().'/conta/seguranca')
+                    ->openUrlInNewTab(),
                 // The person's own documents (driver's license, medical exam...), read only, when there are any.
                 Action::make('my_documents')
                     ->label(fn (): string => __('documents.mine.title'))

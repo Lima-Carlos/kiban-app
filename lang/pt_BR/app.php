@@ -9,6 +9,7 @@ return [
     'labels' => ['help' => '{0} Nenhuma etiqueta.|{1} 1 etiqueta. Use folhas A4 de etiquetas adesivas (3 × 7, 63,5 × 38,1 mm). Cada QR abre a ficha no sistema (precisa de login).|[2,*] :count etiquetas. Use folhas A4 de etiquetas adesivas (3 × 7, 63,5 × 38,1 mm). Cada QR abre a ficha no sistema (precisa de login).', 'print' => 'Imprimir', 'empty' => 'Nada para imprimir.'],
     'menu' => [
         'account' => 'Minha conta Kiban',
+        'change_password' => 'Trocar minha senha',
         'privacy' => 'Privacidade',
         'company' => 'Empresa',
         'systems' => 'Sistemas',
