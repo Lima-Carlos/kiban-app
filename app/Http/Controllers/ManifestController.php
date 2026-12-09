@@ -29,7 +29,7 @@ class ManifestController extends Controller
 
         return response()->json([
             'name' => $name,
-            'short_name' => mb_strimwidth($name, 0, 12, '…'),
+            'short_name' => static::shortName($name),
             'start_url' => $tenant !== null ? '/'.$tenant->subdomain : '/',
             'scope' => '/',
             'display' => 'standalone',
@@ -70,6 +70,24 @@ class ManifestController extends Controller
         imagepng($square);
 
         return response((string) ob_get_clean(), 200, ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=86400']);
+    }
+
+    /**
+     * The name under the icon on the phone (about 12 characters fit): whole words only, so "Braz Instalações
+     * Elétricas" becomes "Braz" and never "Braz Instal…". A first word that is already too long is cut.
+     */
+    public static function shortName(string $name): string
+    {
+        $short = '';
+        foreach (preg_split('/\s+/u', trim($name)) ?: [] as $word) {
+            $next = trim($short.' '.$word);
+            if (mb_strlen($next) > 12) {
+                break;
+            }
+            $short = $next;
+        }
+
+        return $short !== '' ? $short : mb_strimwidth(trim($name), 0, 12, '…');
     }
 
     protected function whiteLabel(string $subdomain): ?Tenant
