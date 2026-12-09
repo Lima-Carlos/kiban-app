@@ -58,7 +58,7 @@ class WhiteLabelInstallTest extends TestCase
     public function test_the_name_under_the_icon_keeps_whole_words(): void
     {
         $this->assertSame('Braz', \App\Http\Controllers\ManifestController::shortName('Braz Instalações Elétricas'));
-        $this->assertSame('Braz Elétrica', \App\Http\Controllers\ManifestController::shortName('Braz Elétrica Ltda'));
+        $this->assertSame('Braz Luz', \App\Http\Controllers\ManifestController::shortName('Braz Luz Elétrica Ltda'));
         $this->assertSame('Superinstal…', \App\Http\Controllers\ManifestController::shortName('Superinstaladora Norte'));
     }
 }
