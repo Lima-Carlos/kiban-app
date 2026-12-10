@@ -49,6 +49,17 @@ class TrialBannerTest extends TestCase
         $this->assertFalse($banner['urgent']);
     }
 
+    public function test_a_white_label_company_sees_only_a_small_tag_with_the_date(): void
+    {
+        $company = $this->tenant('braz-eletrica', ['campo' => $this->trial('2027-01-15 23:59')], tenantClaims: ['white_label' => true]);
+        $this->signIn($company);
+
+        $this->get($company->url('/'))->assertOk()
+            ->assertSee(__('app.trial.until', ['date' => '15/01/2027']))
+            ->assertDontSee(__('app.trial.plans'))
+            ->assertDontSee(config('kiban.core.url').'/conta/sistemas', false);
+    }
+
     public function test_the_last_days_are_highlighted_and_the_last_day_says_today(): void
     {
         $company = $this->tenant('aurora', ['frota' => $this->trial('2026-11-02 23:59')]);

@@ -56,6 +56,7 @@ return [
         'days' => 'Teste grátis: falta :count dia|Teste grátis: faltam :count dias',
         'today' => 'Teste grátis: termina hoje',
         'plans' => 'Ver planos',
+        'until' => 'Teste grátis até :date',
     ],
     'license' => [
         'read_only_badge' => 'Somente consulta',

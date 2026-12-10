@@ -56,6 +56,7 @@ return [
         'days' => 'Prueba gratis: queda :count día|Prueba gratis: quedan :count días',
         'today' => 'Prueba gratis: termina hoy',
         'plans' => 'Ver planes',
+        'until' => 'Prueba gratis hasta :date',
     ],
     'license' => [
         'read_only_badge' => 'Solo consulta',

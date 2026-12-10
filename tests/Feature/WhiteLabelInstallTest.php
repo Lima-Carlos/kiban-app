@@ -40,6 +40,15 @@ class WhiteLabelInstallTest extends TestCase
         $icon = $this->get('/manifest-icon.png?empresa=braz-eletrica')->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->assertSame([512, 512], array_slice(getimagesizefromstring($icon->getContent()), 0, 2));
 
+        // A square mark made for the icon wins over the wide logo (a red square here: the icon's center is red).
+        $mark = imagecreatetruecolor(200, 200);
+        imagefill($mark, 0, 0, imagecolorallocate($mark, 255, 0, 0));
+        ob_start();
+        imagepng($mark);
+        Storage::disk('local')->put('tenants/'.$company->getKey().'/brand/icon.png', (string) ob_get_clean());
+        $png = imagecreatefromstring($this->get('/manifest-icon.png?empresa=braz-eletrica')->assertOk()->getContent());
+        $this->assertSame(255, (imagecolorat($png, 256, 256) >> 16) & 255);
+
         // The texts that named Kiban as a third party say it without it.
         $this->assertStringNotContainsString($company->name, __('caixa.settings.pix_help'));
         $this->assertStringNotContainsString($company->name, __('app.people.help'));

@@ -47,11 +47,15 @@ class ManifestController extends Controller
         ], 200, ['Content-Type' => 'application/manifest+json']);
     }
 
-    /** The white label company's logo on a white square (the phone's icon), 512 × 512. */
+    /** The white label company's mark or logo on a white square (the phone's icon), 512 × 512. */
     public function icon(Request $request): Response
     {
         $tenant = $this->whiteLabel((string) $request->query('empresa'));
-        $logo = $tenant !== null ? $this->logo($tenant) : null;
+        // A square mark made for the icon (tenants/<id>/brand/icon.png), when the company has one; else the logo.
+        $iconPath = $tenant !== null ? 'tenants/'.$tenant->getKey().'/brand/icon.png' : null;
+        $logo = $iconPath !== null && Storage::disk('local')->exists($iconPath)
+            ? Storage::disk('local')->get($iconPath)
+            : ($tenant !== null ? $this->logo($tenant) : null);
         $source = $logo !== null ? @imagecreatefromstring($logo) : false;
 
         abort_if($source === false, 404);

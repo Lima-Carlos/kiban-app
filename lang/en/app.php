@@ -56,6 +56,7 @@ return [
         'days' => 'Free trial: :count day left|Free trial: :count days left',
         'today' => 'Free trial: ends today',
         'plans' => 'See plans',
+        'until' => 'Free trial until :date',
     ],
     'license' => [
         'read_only_badge' => 'Read-only',
