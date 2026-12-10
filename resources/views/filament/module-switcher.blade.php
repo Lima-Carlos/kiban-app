@@ -5,6 +5,9 @@
     <nav aria-label="{{ __('app.menu.systems') }}" style="display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 12px;margin-bottom:8px;border-bottom:1px solid rgba(127,127,127,.2)">
         @foreach ($systems as $system)
             <a href="{{ $system['url'] }}"
+               data-kb-system
+               data-kb-accent="{{ app(\App\Support\CompanyBrand::class)->accent() }}"
+               data-kb-on-accent="{{ app(\App\Support\CompanyBrand::class)->onAccent() }}"
                title="{{ $system['name'] }}"
                @if ($system['current']) aria-current="page" @endif
                style="position:relative;flex:1 1 0;min-width:64px;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:600;{{ $system['current'] ? 'background:'.app(\App\Support\CompanyBrand::class)->accent().';color:'.app(\App\Support\CompanyBrand::class)->onAccent() : 'background:rgba(127,127,127,.12);color:inherit' }}">
@@ -34,6 +37,27 @@
         });
         document.addEventListener('DOMContentLoaded', kbFitSystemNames);
         document.addEventListener('livewire:navigated', kbFitSystemNames);
+
+        // On the phone the menu is a drawer that Filament closes on every page: a tap on a system opens the new
+        // page with the menu still open (showing that system's items), and the tapped icon lights up at once.
+        document.querySelectorAll('[data-kb-system]').forEach((link) => link.addEventListener('click', (event) => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || link.getAttribute('aria-current') === 'page') return;
+            link.closest('nav').querySelectorAll('[data-kb-system]').forEach((other) => {
+                other.style.background = 'rgba(127,127,127,.12)';
+                other.style.color = 'inherit';
+            });
+            link.style.background = link.dataset.kbAccent;
+            link.style.color = link.dataset.kbOnAccent;
+            if (window.innerWidth < 1024) {
+                try { sessionStorage.setItem('kb-open-menu', '1'); } catch (e) {}
+            }
+        }));
+        const kbReopenMenu = () => {
+            let reopen = null;
+            try { reopen = sessionStorage.getItem('kb-open-menu'); sessionStorage.removeItem('kb-open-menu'); } catch (e) {}
+            if (reopen && window.innerWidth < 1024) requestAnimationFrame(() => window.Alpine?.store('sidebar')?.open());
+        };
+        if (window.Alpine?.store?.('sidebar')) kbReopenMenu(); else document.addEventListener('alpine:initialized', kbReopenMenu);
 
         document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
             const nav = document.querySelector('.fi-main-sidebar .fi-sidebar-nav');
